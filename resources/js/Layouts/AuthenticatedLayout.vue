@@ -1,0 +1,188 @@
+<script setup>
+import { Link } from '@inertiajs/vue3'
+import { ref } from 'vue'
+
+const sidebarOpen = ref(false)
+</script>
+
+<template>
+  <div class="min-h-screen bg-gray-100 flex">
+
+    <!-- MOBILE OVERLAY -->
+    <div 
+        v-if="sidebarOpen"
+        @click="sidebarOpen = false"
+        class="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+    ></div>
+
+    <!-- SIDEBAR -->
+    <aside
+        :class="[
+            'fixed lg:static inset-y-0 left-0 z-50 w-64 bg-gray-900 text-white flex flex-col transition-transform duration-300',
+            sidebarOpen ? 'translate-x-0' : '-translate-x-full',
+            'lg:translate-x-0'
+        ]"
+    >
+        <div>
+            <!-- Logo -->
+            <div class="p-6 border-b border-gray-700 flex items-center justify-center">
+                <img 
+                    src="/storage/logo/DTR logo.png" 
+                    alt="DTR Logo" 
+                    class="h-16 w-16 object-cover rounded-full"
+                />
+            </div>
+
+            <!-- NAVIGATION -->
+            <nav class="mt-6 space-y-2 px-4">
+
+                 <!-- Supervisor Dashboard -->
+                <Link href="/supervisor"
+                    v-if="$page.props.auth.can.includes('view supervisor dashboard')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Dashboard
+                </Link>
+                <Link href="/supervisor/trainee/index"
+                    v-if="$page.props.auth.can.includes('supervisor trainee')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Intern
+                </Link>
+                <!-- End Supervisor Dashboard -->
+
+
+
+                <!-- Admmin Sidebar -->
+                <Link href="/dashboard"
+                    v-if="$page.props.auth.can.includes('view dashboard')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Dashboard
+                </Link>
+                <Link href="/employees"
+                    v-if="$page.props.auth.can.includes('view supervisor')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Manage Supervisor
+                </Link>
+
+                <Link href="/trainee/index"
+                    v-if="$page.props.auth.can.includes('view trainees')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Intern Request
+                </Link>
+                <Link href="/task/index"
+                    v-if="$page.props.auth.can.includes('view task')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Task
+                </Link>
+
+                <Link href="/dtr"
+                    v-if="$page.props.auth.can.includes('view dtr')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    DTR Report
+                </Link>
+
+                
+
+                <!-- Trainees sidebar -->
+                 <Link href="/traineedashboard"
+                    v-if="$page.props.auth.can.includes('view intern dashboard')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Dashboard
+                </Link
+                >
+                <Link href="/mytask"
+                    v-if="$page.props.auth.can.includes('view trainee task')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    My task
+                </Link>
+
+                <!-- End Trainees Dashboard -->
+
+
+
+                <!-- SETTINGS -->
+                <div v-if="$page.props.auth.can.includes('view role') 
+                            || $page.props.auth.can.includes('view privilege')">
+
+                    <div class="px-4 py-2 text-gray-400 uppercase text-xs mt-4">
+                        Settings
+                    </div>
+                    <!-- <Link href="/privileges"
+                        v-if="$page.props.auth.can.includes('view privilege')"
+                        class="block px-8 py-2 rounded hover:bg-gray-700">
+                        Profile
+                    </Link> -->
+
+                    <Link href="/roles"
+                        v-if="$page.props.auth.can.includes('view role')"
+                        class="block px-8 py-2 rounded hover:bg-gray-700">
+                        Roles
+                    </Link>
+
+                    <Link href="/privileges"
+                        v-if="$page.props.auth.can.includes('view privilege')"
+                        class="block px-8 py-2 rounded hover:bg-gray-700">
+                        Privileges
+                    </Link>
+                </div>
+
+                <!-- MOBILE LOGOUT (only in sidebar) -->
+                <div class="mt-6 lg:hidden">
+                    <Link 
+                        href="/logout" 
+                        method="post" 
+                        as="button" 
+                        class="block w-full text-left px-4 py-2 rounded text-red-400 hover:bg-gray-800 hover:text-red-300 transition"
+                    >
+                        Logout
+                    </Link>
+                </div>
+
+            </nav>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 flex flex-col">
+
+        <!-- HEADER -->
+        <header class="bg-white shadow">
+            <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+
+                <!-- HAMBURGER (Mobile Only) -->
+                <button 
+                    @click="sidebarOpen = true"
+                    class="lg:hidden text-gray-600 focus:outline-none"
+                >
+                    ☰
+                </button>
+
+                <slot name="header" />
+
+                <!-- USER INFO + LOGOUT -->
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-gray-600 font-medium">
+                        {{ $page.props.auth.user.name }}
+                    </span>
+
+                    <Link 
+                        href="/logout" 
+                        method="post" 
+                        as="button" 
+                        class="text-sm text-red-400 hover:text-red-300 hover:bg-gray-100 px-3 py-1 rounded transition"
+                    >
+                        Logout
+                    </Link>
+                </div>
+
+            </div>
+        </header>
+
+        <main class="p-6">
+            <slot />
+        </main>
+
+    </div>
+
+  </div>
+</template>
+
