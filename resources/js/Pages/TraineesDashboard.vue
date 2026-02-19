@@ -1,18 +1,13 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Head } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 
 // --- MOCK DATA ---
 const user = ref({
     name: 'Juan Dela Cruz',
     id: 'INT-2026-0042',
     position: 'Full Stack Intern',
-    email: 'juan.dc@company.com',
-    phone: '+63 912 345 6789',
-    emergency_contact: 'Maria Dela Cruz (Mother)',
-    emergency_phone: '+63 999 888 7777',
-    address: 'Davao City, Philippines'
 });
 
 const stats = [
@@ -33,6 +28,54 @@ const recentLogs = [
 ];
 
 const isClockedIn = ref(false);
+
+// --- CALENDAR ---
+const today = new Date();
+const currentMonth = ref(today.getMonth());
+const currentYear = ref(today.getFullYear());
+const todayDate = today.getDate();
+const todayMonth = today.getMonth();
+const todayYear = today.getFullYear();
+
+const monthNames = [
+    'January','February','March','April','May','June',
+    'July','August','September','October','November','December'
+];
+
+const monthName = computed(() => monthNames[currentMonth.value]);
+
+const calendarDays = computed(() => {
+    const firstDay = new Date(currentYear.value, currentMonth.value, 1).getDay();
+    const daysInMonth = new Date(currentYear.value, currentMonth.value + 1, 0).getDate();
+    const days = [];
+    for (let i = 0; i < firstDay; i++) days.push(null);
+    for (let d = 1; d <= daysInMonth; d++) days.push(d);
+    return days;
+});
+
+const isToday = (day) => {
+    return day === todayDate
+        && currentMonth.value === todayMonth
+        && currentYear.value === todayYear;
+};
+
+const prevMonth = () => {
+    if (currentMonth.value === 0) {
+        currentMonth.value = 11;
+        currentYear.value--;
+    } else {
+        currentMonth.value--;
+    }
+};
+
+const nextMonth = () => {
+    if (currentMonth.value === 11) {
+        currentMonth.value = 0;
+        currentYear.value++;
+    } else {
+        currentMonth.value++;
+    }
+};
 </script>
 
 <template>
@@ -52,9 +95,11 @@ const isClockedIn = ref(false);
 
         <div class="py-8 bg-gray-50/50 min-h-screen">
             <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
-                
+
+                <!-- STATS -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div v-for="stat in stats" :key="stat.name" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                    <div v-for="stat in stats" :key="stat.name"
+                        class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
                         <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">{{ stat.name }}</p>
                         <div class="flex items-end gap-2 mt-1">
                             <p :class="['text-3xl font-black', stat.color]">{{ stat.value }}</p>
@@ -64,15 +109,17 @@ const isClockedIn = ref(false);
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                    
+
+                    <!-- LEFT COLUMN -->
                     <div class="lg:col-span-8 space-y-8">
-                        
+
+                        <!-- QR + Digital ID -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div class="bg-indigo-700 p-6 rounded-2xl shadow-lg text-white relative overflow-hidden group">
                                 <div class="relative z-10">
                                     <h3 class="text-lg font-bold">QR Station</h3>
                                     <p class="text-indigo-100 text-sm mb-4">Clock in/out via Camera</p>
-                                    <button 
+                                    <button
                                         @click="isClockedIn = !isClockedIn"
                                         class="w-full py-4 px-4 bg-white text-indigo-700 font-black rounded-xl hover:bg-indigo-50 transition transform active:scale-95 shadow-xl"
                                     >
@@ -84,7 +131,7 @@ const isClockedIn = ref(false);
                                 </div>
                             </div>
 
-                            <div class="border-2 border-gray-200 border-dashed">
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col items-center justify-center">
                                 <h3 class="text-gray-800 font-bold mb-1">My Digital ID</h3>
                                 <p class="text-gray-500 text-xs mb-4 text-center">Use this if the station scanner is active</p>
                                 <div class="p-2 bg-gray-50 rounded-lg border border-gray-100 mb-4">
@@ -98,27 +145,33 @@ const isClockedIn = ref(false);
                             </div>
                         </div>
 
+                        <!-- Pending Tasks -->
                         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
                             <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
                                 <h3 class="font-bold text-gray-800">Pending Tasks</h3>
                                 <button class="text-xs font-bold text-indigo-600">Open Task Board</button>
                             </div>
                             <div class="divide-y divide-gray-100">
-                                <div v-for="task in tasks" :key="task.id" class="p-4 flex items-center justify-between hover:bg-gray-50 transition">
+                                <div v-for="task in tasks" :key="task.id"
+                                    class="p-4 flex items-center justify-between hover:bg-gray-50 transition">
                                     <div class="flex items-center gap-4">
-                                        <div :class="task.priority === 'High' ? 'bg-red-500' : 'bg-blue-500'" class="w-2 h-2 rounded-full"></div>
+                                        <div :class="task.priority === 'High' ? 'bg-red-500' : 'bg-blue-500'"
+                                            class="w-2 h-2 rounded-full"></div>
                                         <div>
                                             <p class="text-sm font-bold text-gray-800">{{ task.title }}</p>
                                             <p class="text-xs text-gray-400">Due: {{ task.deadline }}</p>
                                         </div>
                                     </div>
                                     <button class="p-2 hover:bg-white rounded-lg border border-transparent hover:border-gray-200 transition">
-                                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                        </svg>
                                     </button>
                                 </div>
                             </div>
                         </div>
 
+                        <!-- Recent Logs -->
                         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
                             <div class="px-6 py-4 border-b border-gray-100">
                                 <h3 class="font-bold text-gray-800">Recent Activity Logs</h3>
@@ -139,7 +192,10 @@ const isClockedIn = ref(false);
                                             <td class="px-6 py-4 text-gray-500">{{ log.in }}</td>
                                             <td class="px-6 py-4 text-gray-500">{{ log.out }}</td>
                                             <td class="px-6 py-4 text-right">
-                                                <span :class="log.status === 'On-time' ? 'text-green-600 bg-green-50' : 'text-orange-600 bg-orange-50'" class="px-2 py-1 rounded text-[10px] font-black uppercase">
+                                                <span
+                                                    :class="log.status === 'On-time' ? 'text-green-600 bg-green-50' : 'text-orange-600 bg-orange-50'"
+                                                    class="px-2 py-1 rounded text-[10px] font-black uppercase"
+                                                >
                                                     {{ log.status }}
                                                 </span>
                                             </td>
@@ -150,52 +206,59 @@ const isClockedIn = ref(false);
                         </div>
                     </div>
 
+                    <!-- RIGHT COLUMN — CALENDAR -->
                     <div class="lg:col-span-4 space-y-6">
-                        
                         <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-                            <div class="flex items-center gap-4 mb-6">
-                                <div class="w-14 h-14 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-700 font-bold text-xl">
-                                    {{ user.name.charAt(0) }}
-                                </div>
-                                <div>
-                                    <h3 class="font-bold text-gray-900 leading-tight">{{ user.name }}</h3>
-                                    <p class="text-xs text-gray-500">{{ user.position }}</p>
+
+                            <!-- Calendar Header -->
+                            <div class="flex items-center justify-between mb-5">
+                                <h4 class="font-bold text-gray-800">{{ monthName }} {{ currentYear }}</h4>
+                                <div class="flex gap-1">
+                                    <button
+                                        @click="prevMonth"
+                                        class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-500 transition"
+                                    >‹</button>
+                                    <button
+                                        @click="nextMonth"
+                                        class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-500 transition"
+                                    >›</button>
                                 </div>
                             </div>
-                            
-                            <h4 class="text-[10px] font-black text-gray-400 uppercase mb-3 tracking-tighter">Personal Details</h4>
-                            <div class="space-y-3">
-                                <div class="flex justify-between">
-                                    <span class="text-xs text-gray-400 font-medium">Employee ID</span>
-                                    <span class="text-xs text-gray-700 font-bold">{{ user.id }}</span>
+
+                            <!-- Day Headers -->
+                            <div class="grid grid-cols-7 mb-2">
+                                <div v-for="day in ['Su','Mo','Tu','We','Th','Fr','Sa']" :key="day"
+                                    class="text-center text-[10px] font-black text-gray-400 uppercase py-1">
+                                    {{ day }}
                                 </div>
-                                <div class="flex justify-between">
-                                    <span class="text-xs text-gray-400 font-medium">Home Address</span>
-                                    <span class="text-xs text-gray-700 font-bold text-right">{{ user.address }}</span>
+                            </div>
+
+                            <!-- Date Grid -->
+                            <div class="grid grid-cols-7 gap-y-1">
+                                <div
+                                    v-for="(day, index) in calendarDays"
+                                    :key="index"
+                                    class="flex items-center justify-center h-8 w-8 mx-auto rounded-full text-xs font-medium transition-colors"
+                                    :class="{
+                                        'cursor-default': !day,
+                                        'bg-indigo-600 text-white font-black shadow': day && isToday(day),
+                                        'text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 cursor-pointer': day && !isToday(day),
+                                    }"
+                                >
+                                    {{ day || '' }}
                                 </div>
+                            </div>
+
+                            <!-- Today Badge -->
+                            <div class="mt-5 pt-4 border-t border-gray-100 flex items-center gap-2">
+                                <div class="w-3 h-3 rounded-full bg-indigo-600"></div>
+                                <span class="text-xs text-gray-500 font-medium">Today —
+                                    {{ monthName }} {{ todayDate }}, {{ todayYear }}
+                                </span>
                             </div>
                         </div>
-
-                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-                            <h4 class="text-[10px] font-black text-gray-400 uppercase mb-4 tracking-tighter">Contact Channels</h4>
-                            <div class="space-y-4">
-                                <div>
-                                    <p class="text-[10px] text-gray-400 font-bold">Email Address</p>
-                                    <p class="text-sm text-indigo-600 font-medium">{{ user.email }}</p>
-                                </div>
-                                <div>
-                                    <p class="text-[10px] text-gray-400 font-bold">Mobile Number</p>
-                                    <p class="text-sm text-gray-800 font-medium">{{ user.phone }}</p>
-                                </div>
-                                <div class="pt-4 border-t border-gray-50">
-                                    <p class="text-[10px] text-gray-400 font-bold mb-1">Emergency Contact</p>
-                                    <p class="text-sm text-gray-800 font-bold">{{ user.emergency_contact }}</p>
-                                    <p class="text-xs text-gray-500 mt-1">{{ user.emergency_phone }}</p>
-                                </div>
-                            </div>
-                        </div>
-
                     </div>
+
                 </div>
             </div>
         </div>
@@ -203,15 +266,7 @@ const isClockedIn = ref(false);
 </template>
 
 <style scoped>
-/* Custom Scrollbar for better UX on lists */
-::-webkit-scrollbar {
-    width: 4px;
-}
-::-webkit-scrollbar-track {
-    background: transparent;
-}
-::-webkit-scrollbar-thumb {
-    background: #e2e8f0;
-    border-radius: 10px;
-}
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
 </style>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QR Attendance Code</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 48px 40px;
+            max-width: 460px;
+            width: 100%;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.10);
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #eef2ff;
+            color: #4338ca;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            padding: 6px 18px;
+            border-radius: 999px;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 900;
+            color: #1e1b4b;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 32px;
+        }
+
+        .qr-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 28px;
+            padding: 20px;
+            border: 2px solid #e0e7ff;
+            border-radius: 20px;
+            width: fit-content;
+        }
+
+        .validity-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px 24px;
+            margin-bottom: 20px;
+        }
+
+        .validity-label {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+
+        .validity-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .legend-in  { background: #f0fdf4; }
+        .legend-out { background: #fff7ed; }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .green  { background: #16a34a; }
+        .orange { background: #ea580c; }
+
+        .legend-title { font-size: 12px; font-weight: 800; color: #1e293b; }
+        .legend-sub   { font-size: 10px; color: #94a3b8; margin-top: 2px; }
+
+        .footer {
+            border-top: 1px solid #f1f5f9;
+            padding-top: 20px;
+            font-size: 12px;
+            color: #94a3b8;
+            line-height: 1.8;
+        }
+
+        .footer strong { color: #475569; }
+
+        .token {
+            font-size: 10px;
+            font-family: monospace;
+            word-break: break-all;
+            color: #cbd5e1;
+            margin-top: 4px;
+        }
+
+        @media print {
+            body { background: white; }
+            .card { box-shadow: none; border-radius: 0; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+
+        <div class="badge">Attendance QR Code</div>
+        <h1>Scan to Attend</h1>
+        <p class="subtitle">Present this to all interns for time-in and time-out</p>
+
+        <div class="qr-wrapper">
+            <div id="qr-print"></div>
+        </div>
+
+        <div class="validity-box">
+            <p class="validity-label">Valid Period</p>
+            <p class="validity-value">
+                {{ \Carbon\Carbon::parse($qrSession->valid_from)->format('F d, Y') }}
+                &mdash;
+                {{ \Carbon\Carbon::parse($qrSession->valid_until)->format('F d, Y') }}
+            </p>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item legend-in">
+                <span class="dot green"></span>
+                <div>
+                    <p class="legend-title">First Scan</p>
+                    <p class="legend-sub">Records Time In</p>
+                </div>
+            </div>
+            <div class="legend-item legend-out">
+                <span class="dot orange"></span>
+                <div>
+                    <p class="legend-title">Second Scan</p>
+                    <p class="legend-sub">Records Time Out</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Generated by <strong>{{ $qrSession->generatedBy?->name ?? 'Admin' }}</strong></p>
+            <p class="token">Token: {{ $qrSession->token }}</p>
+        </div>
+
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        new QRCode(document.getElementById('qr-print'), {
+            text: "{{ $scanUrl }}",
+            width: 260,
+            height: 260,
+            colorDark: '#1e1b4b',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.H,
+        })
+        window.onload = () => {
+            setTimeout(() => window.print(), 800)
+        }
+    </script>
+</body>
+</html>

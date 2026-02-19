@@ -17,7 +17,8 @@ return new class extends Migration
             $table->longtext('description')->nullable();
             $table->foreignId('assign_to_user')->nullable()->constrained('trainees')->onDelete('cascade');
             $table->foreignId('assign_by_user')->nullable()->constrained('users')->onDelete('cascade');
-            $table->date('deadlines');
+            $table->string('priority');
+            $table->date('deadline')->nullable();
             $table->string('status')->default('pending');
             $table->timestamps();
         });

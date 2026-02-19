@@ -22,12 +22,46 @@ class MyTaskController extends Controller
                 'task'           => $t->task,
                 'description'    => $t->description,
                 'assign_by_user' => $t->assignedBy?->name ?? '—',
+                'deadline'       => $t->deadline, 
+                'priority'       => $t->priority,
                 'status'         => $t->status,
+               'created_at' => $t->created_at->format('l, F d, Y'),
             ]);
 
         return Inertia::render('Trainee/Mytask/index', [
             'task' => $task,
         ]);
+    }
+    public function show($id)
+    {
+        $trainee = auth('trainee')->user();
+
+        $task = Task::with(['trainee', 'assignedBy'])
+            ->where('assign_to_user', $trainee->id)
+            ->findOrFail($id);
+
+        return Inertia::render('Trainee/Mytask/show', [
+            'task' => [
+                'id'             => $task->id,
+                'task'           => $task->task,
+                'description'    => $task->description,
+                'assign_by_user' => $task->assignedBy?->name ?? '—',
+                'deadline'       => $task->deadline,
+                'priority'       => $task->priority,
+                'status'         => $task->status,
+                'created_at' => $task->created_at->format('l, F d, Y'),
+            ]
+        ]);
+    }
+    public function updateStatus(Request $request, $id)
+    {
+        $trainee = auth('trainee')->user();
+        $task = Task::where('assign_to_user', $trainee->id)->findOrFail($id);
+
+        $request->validate(['status' => 'required|in:pending,in_progress,completed']);
+        $task->update(['status' => $request->status]);
+
+        return redirect()->route('mytask.show', $id)->with('success', 'Status updated!');
     }
 }
 

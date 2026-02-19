@@ -17,6 +17,8 @@ class TaskController extends Controller
             'description'    => $t->description,
             'assign_to_user' => $t->assign_to_user,
             'assign_by_user'      => $t->assignedBy?->name ?? '—',
+            'priority'       => $t->priority,
+            'deadline'       => $t->deadline,
             'status'         => $t->status,
         ]);
         $trainees = Trainee::where('status', 'active')->get();
@@ -38,6 +40,8 @@ class TaskController extends Controller
             'task' => 'required|string|max:255',
             'description' => 'required|string',
             'assign_to_user' => 'nullable|exists:trainees,id',
+            'priority' => 'required|in:low,medium,high,critical',
+            'deadline'       => 'required|date',
             'status' => 'required|in:pending,in_progress,completed',
         ]);
         $validated['assign_by_user'] = auth()->id(); 
@@ -54,6 +58,8 @@ class TaskController extends Controller
             'task' => 'required|string|max:255',
             'description' => 'required|string',
             'assign_to_user' => 'nullable|exists:trainees,id',
+            'priority' => 'required|in:low,medium,high,critical',
+            'deadline'       => 'required|date',
             'status' => 'required|in:pending,in_progress,completed',
         ]);
 

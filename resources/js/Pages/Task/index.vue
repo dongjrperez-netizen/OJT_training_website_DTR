@@ -13,8 +13,9 @@ const props = defineProps({
 const columns = [
     { key: 'task', label: 'Task' },
     { key: 'description', label: 'Description' },
-    { key: 'assign_by_user',      label: 'Assigned By' }, 
     { key: 'assign_to_user', label: 'Assigned To' },
+    { key: 'priority', label: 'priority' },
+    { key: 'deadline', label: 'Deadline' },
     { key: 'status', label: 'Status' },
 ]
 
@@ -26,7 +27,9 @@ const form = useForm({
     task: '',
     description: '',
     assign_to_user: null,
-    status: 'pending'
+    status: 'pending',
+    priority: '',
+    deadline: ''
 })
 
 const openAdd = () => {
@@ -42,6 +45,8 @@ const openEdit = (item) => {
     form.task = item.task
     form.description = item.description
     form.assign_to_user = item.assign_to_user
+    form.priority = item.priority
+    form.deadline = item.deadline
     form.status = item.status
     showModal.value = true
 }
@@ -90,9 +95,7 @@ const getUserName = (traineeId) => {
     const trainee = props.trainees.find(t => String(t.id) === String(traineeId));
     return trainee ? trainee.name : 'Not Assigned';
 }
-const getSupervisorName = (userId) => {
-    return userId ?? '—'
-}
+
 
 </script>
 
@@ -104,6 +107,18 @@ const getSupervisorName = (userId) => {
             <h2 class="font-semibold text-xl text-black leading-tight">
                 Task Management
             </h2>
+        </template>
+        <template #cell-priority="{ item }">
+            <span
+                class="px-2 py-1 rounded-full text-xs font-medium"
+                :class="{
+                    'bg-gray-100 text-gray-600':   item.priority === 'low',
+                    'bg-blue-100 text-blue-700':   item.priority === 'medium',
+                    'bg-orange-100 text-orange-700': item.priority === 'high',
+                }"
+            >
+                {{ item.priority ? item.priority.toUpperCase() : '—' }}
+            </span>
         </template>
 
         <div class="py-6">
@@ -131,8 +146,10 @@ const getSupervisorName = (userId) => {
                             </span>
 
                         </template>
-                        <template #cell-assign_by="{ item }">
-                            <span class="text-sm text-gray-700">{{ item.assign_by }}</span>
+                        <template #cell-deadline="{ item }">
+                            <span class="text-sm text-gray-700">
+                                {{ item.deadline ? new Date(item.deadline).toLocaleDateString() : '—' }}
+                            </span>
                         </template>
 
                         <template #cell-status="{ item }">
@@ -233,6 +250,36 @@ const getSupervisorName = (userId) => {
                         
                     </div>
 
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700">
+                            Deadline
+                        </label>
+                        <input
+                            v-model="form.deadline"
+                            type="date"
+                            class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm"
+                        />
+                        <div v-if="form.errors.deadline" class="text-red-500 text-sm">
+                            {{ form.errors.deadline }}
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700">
+                            Priority
+                        </label>
+                        <select
+                            v-model="form.priority"
+                            class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm"
+                        >
+                            <option value="">Select Priority</option>
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                        <div v-if="form.errors.priority" class="text-red-500 text-sm">
+                            {{ form.errors.priority }}
+                        </div>
+                    </div>
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700">
                             Status

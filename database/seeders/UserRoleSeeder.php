@@ -21,15 +21,26 @@ class UserRoleSeeder extends Seeder
         
         
 
-        $supervisorPrivileges = [12, 13,14, 15, 16, 17, 20];
+        $supervisorPrivileges = [
+            'view supervisor dashboard',
+            'supervisor trainee',
+            'view task',
+            'add task',
+            'edit task',
+            'delete task',
+            'view dtr',
+        ];
 
-        foreach ($supervisorPrivileges as $privilegeID) {
-            DB::table('user_roles')->insert([
-                'privilegeID' => $privilegeID,
-                'roleID'      => 2,
-                'created_at'  => now(),
-                'updated_at'  => now(),
-            ]);
+        foreach ($supervisorPrivileges as $name) {
+            $privilege = DB::table('privileges')->where('name', $name)->first();
+            if ($privilege) {
+                DB::table('user_roles')->insert([
+                    'privilegeID' => $privilege->id,
+                    'roleID'      => 2,
+                    'created_at'  => now(),
+                    'updated_at'  => now(),
+                ]);
+            }
         }
     }
 }

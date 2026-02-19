@@ -16,6 +16,8 @@ class Task extends Model
         'description',
         'assign_to_user',
         'assign_by_user',
+        'priority',
+        'deadline',
         'status'
     ];
 

@@ -16,7 +16,12 @@ use App\Http\Controllers\DTRController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\TraineeTaskController;
 use App\Http\Controllers\MyTaskController;
+use App\Http\Controllers\MyLogController;
+use App\Http\Controllers\QrSessionController;
+use App\Http\Controllers\TimeLogController;
 use Illuminate\Http\Request;
+
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -56,6 +61,16 @@ Route::middleware('auth')->group(function () {
     Route::resource('dtr', DTRController::class);
 });
 
+Route::middleware('auth')->group(function () {
+    Route::get('/dtr', [DtrController::class, 'index'])->name('dtr.index');
+    Route::post('/dtr', [DtrController::class, 'store'])->name('dtr.store');
+    Route::put('/dtr/{dtr}', [DtrController::class, 'update'])->name('dtr.update');
+    Route::delete('/dtr/{dtr}', [DtrController::class, 'destroy'])->name('dtr.destroy');
+
+});
+
+
+
 Route::middleware(['auth'])->group(function () {
     Route::get('/task/index', [TaskController::class, 'index'])->name('task.index');
     Route::post('/task/store', [TaskController::class, 'store'])->name('task.store');
@@ -87,12 +102,25 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+Route::middleware('auth')->group(function () {
+    Route::get('/qr', [QrSessionController::class, 'index'])->name('qr.index');
+    Route::post('/qr/generate', [QrSessionController::class, 'generate'])->name('qr.generate');
+    Route::get('/qr/print', [QrSessionController::class, 'print'])->name('qr.print');
+});
+
 
 
 // intern route
 Route::middleware(['auth:trainee'])->group(function () {
     Route::resource('traineedashboard', TraineesDashboardController::class);
     Route::get('/mytask', [MyTaskController::class, 'index'])->name('mytask.index');
+    Route::get('/mylog', [MyLogController::class, 'index'])->name('mylog.index');
+
+    Route::get('/scanner', [TimeLogController::class, 'scanner'])->name('scanner.index');
+    Route::get('/qr/scan/{token}', [TimeLogController::class, 'scan'])->name('qr.scan');
+
+    Route::get('/mytask/{task}', [MyTaskController::class, 'show'])->name('mytask.show');
+    Route::put('/mytask/{task}/status', [MyTaskController::class, 'updateStatus'])->name('mytask.updateStatus');
 });
 
 

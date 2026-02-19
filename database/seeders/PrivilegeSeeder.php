@@ -84,6 +84,13 @@ class PrivilegeSeeder extends Seeder
             ],
 
             [
+                'name'        => 'manage qr',
+                'description' => 'Can generate QR codes for attendance',
+                'created_at'  => now(),
+                'updated_at'  => now(),
+            ],
+
+            [
                 'name' => 'view task',
                 'description' => 'Can view task list',
                 'created_at' => now(),
@@ -128,6 +135,12 @@ class PrivilegeSeeder extends Seeder
             [
                 'name' => 'supervisor trainee',
                 'description' => 'supervisor can see her/his own intern',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'name' => 'view intern log',
+                'description' => 'intern logs',
                 'created_at' => now(),
                 'updated_at' => now(),
             ],

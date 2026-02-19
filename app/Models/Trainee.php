@@ -39,6 +39,7 @@ class Trainee extends Authenticatable
         return [
             'view intern dashboard',
             'view trainee task',
+            'view my log',
             'submit reports'
         ];
     }

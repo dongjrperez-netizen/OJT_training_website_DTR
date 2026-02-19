@@ -50,7 +50,6 @@ const sidebarOpen = ref(false)
                 <!-- End Supervisor Dashboard -->
 
 
-
                 <!-- Admmin Sidebar -->
                 <Link href="/dashboard"
                     v-if="$page.props.auth.can.includes('view dashboard')"
@@ -79,6 +78,11 @@ const sidebarOpen = ref(false)
                     class="block px-4 py-2 rounded hover:bg-gray-700">
                     DTR Report
                 </Link>
+                <Link href="/qr"
+                    v-if="$page.props.auth.can.includes('view dashboard')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    QR Manager
+                </Link>
 
                 
 
@@ -92,7 +96,23 @@ const sidebarOpen = ref(false)
                 <Link href="/mytask"
                     v-if="$page.props.auth.can.includes('view trainee task')"
                     class="block px-4 py-2 rounded hover:bg-gray-700">
-                    My task
+                    Task
+                </Link>
+                <Link href="/mylog"
+                    v-if="$page.props.auth.can.includes('view intern log')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Log
+                </Link>
+                <Link href="/mylog"
+                    v-if="$page.props.auth.can.includes('view intern dashboard')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    My Log
+                </Link>
+
+                <Link href="/scanner"
+                    v-if="$page.props.auth.can.includes('view intern dashboard')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Scanner
                 </Link>
 
                 <!-- End Trainees Dashboard -->
