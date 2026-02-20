@@ -29,4 +29,8 @@ class Task extends Model
     {
         return $this->belongsTo(User::class, 'assign_by_user');
     }
+    public function assignedTrainees()
+    {
+        return $this->belongsToMany(Trainee::class, 'assign_task_tos', 'task_id', 'trainee_id');
+    }
 }

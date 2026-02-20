@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('trainees_hours', function (Blueprint $table) {
             $table->id();
             $table->foreignId('trainee_id')->constrained('trainees')->ondelete('cascade');
-            $table->string('requiredhours');
-            $table->string('currenthours');
-            $table->string('remaininghours');
+            $table->string('requiredhours')->nullable();
+            $table->string('currenthours')->nullable();
+            $table->string('remaininghours')->nullable();
             $table->timestamps();
         });
     }

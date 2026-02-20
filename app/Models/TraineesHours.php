@@ -8,4 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class TraineesHours extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'trainee_id',
+        'requiredhours',
+        'currenthours',
+        'remaininghours',
+    ];
 }

@@ -6,78 +6,155 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\Task;
 use App\Models\Trainee;
+use App\Models\AssignTaskTo;
 
 class TaskController extends Controller
 {
     public function index()
     {
-        $task = Task::with(['trainee', 'assignedBy'])->latest()->get()->map(fn($t) => [
-            'id'             => $t->id,
-            'task'           => $t->task,
-            'description'    => $t->description,
-            'assign_to_user' => $t->assign_to_user,
-            'assign_by_user'      => $t->assignedBy?->name ?? '—',
-            'priority'       => $t->priority,
-            'deadline'       => $t->deadline,
-            'status'         => $t->status,
+        $task = Task::with(['assignedTrainees', 'assignedBy'])->latest()->get()->map(fn($t) => [
+            'id'              => $t->id,
+            'task'            => $t->task,
+            'description'     => $t->description,
+            'assigned_trainees' => $t->assignedTrainees->map(fn($tr) => [
+                'id'   => $tr->id,
+                'name' => $tr->name,
+            ]),
+            'assign_by_user'  => $t->assignedBy?->name ?? '—',
+            'priority'        => $t->priority,
+            'deadline'        => $t->deadline,
+            'status'          => $t->status,
         ]);
+
         $trainees = Trainee::where('status', 'active')->get();
 
-        return Inertia::render('Task/index', [
-            'task' => $task,
+        return Inertia::render('Supervisor/TraineeTask/index', [
+            'task'     => $task,
             'trainees' => $trainees,
         ]);
-
     }
+
+    public function create()
+    {
+        return Inertia::render('Supervisor/TraineeTask/create', [
+            'trainees' => Trainee::where('status', 'active')->get(),
+        ]);
+    }
+
 
     public function store(Request $request)
     {
-        abort_if(!$request->user()->roles()->whereHas('privileges', function($q){
+        abort_if(!$request->user()->roles()->whereHas('privileges', function($q) {
             $q->where('name', 'add task');
         })->exists(), 403, 'You do not have permission to create task.');
 
         $validated = $request->validate([
-            'task' => 'required|string|max:255',
-            'description' => 'required|string',
-            'assign_to_user' => 'nullable|exists:trainees,id',
-            'priority' => 'required|in:low,medium,high,critical',
-            'deadline'       => 'required|date',
-            'status' => 'required|in:pending,in_progress,completed',
+            'task'          => 'required|string|max:255',
+            'description'   => 'required|string',
+            'trainee_ids'   => 'nullable|array',
+            'trainee_ids.*' => 'exists:trainees,id',
+            'priority'      => 'required|in:low,medium,high,critical',
+            'deadline'      => 'required|date',
         ]);
-        $validated['assign_by_user'] = auth()->id(); 
 
-        Task::create($validated);
+        $validated['assign_by_user'] = auth()->id();
+        $validated['status'] = 'pending';
 
+        $task = Task::create($validated);
 
-        return redirect()->route('task.index')->with('success', 'task created successfully.');
+        if (!empty($validated['trainee_ids'])) {
+            foreach ($validated['trainee_ids'] as $traineeId) {
+                AssignTaskTo::create([
+                    'task_id'    => $task->id,
+                    'trainee_id' => $traineeId,
+                ]);
+            }
+        }
+
+        return redirect()->route('task.index')->with('success', 'Task created successfully.');
     }
 
-   public function update(Request $request, Task $task)
+    public function edit(Task $task)
     {
-        $validated = $request->validate([
-            'task' => 'required|string|max:255',
-            'description' => 'required|string',
-            'assign_to_user' => 'nullable|exists:trainees,id',
-            'priority' => 'required|in:low,medium,high,critical',
-            'deadline'       => 'required|date',
-            'status' => 'required|in:pending,in_progress,completed',
+        $task->load('assignedTrainees');
+        return Inertia::render('Supervisor/TraineeTask/edit', [
+            'task'     => [
+                'id'                 => $task->id,
+                'task'               => $task->task,
+                'description'        => $task->description,
+                'assigned_trainees'  => $task->assignedTrainees->map(fn($t) => ['id' => $t->id, 'name' => $t->name]),
+                'priority'           => $task->priority,
+                'deadline'           => $task->deadline,
+                'status'             => $task->status,
+            ],
+            'trainees' => Trainee::where('status', 'active')->get(),
         ]);
 
-        $validated['assign_by_user'] = auth()->id(); 
+        
+    }
+
+    public function update(Request $request, Task $task)
+    {
+        $validated = $request->validate([
+            'task'             => 'required|string|max:255',
+            'description'      => 'required|string',
+            'trainee_ids'      => 'nullable|array',
+            'trainee_ids.*'    => 'exists:trainees,id',
+            'priority'         => 'required|in:low,medium,high,critical',
+            'deadline'         => 'required|date',
+            'status'           => 'required|in:pending,in_progress,completed',
+        ]);
+
+        $validated['assign_by_user'] = auth()->id();
 
         $task->update($validated);
+
+        AssignTaskTo::where('task_id', $task->id)->delete();
+
+        if (!empty($validated['trainee_ids'])) {
+            foreach ($validated['trainee_ids'] as $traineeId) {
+                AssignTaskTo::create([
+                    'task_id'    => $task->id,
+                    'trainee_id' => $traineeId,
+                ]);
+            }
+        }
 
         return redirect()->route('task.index')->with('success', 'Task updated successfully.');
     }
 
-
     public function destroy(Task $task)
     {
-        abort_if(!auth()->user()->roles()->whereHas('privileges', function($q){
+        abort_if(!auth()->user()->roles()->whereHas('privileges', function($q) {
             $q->where('name', 'delete task');
         })->exists(), 403);
 
         $task->delete();
-        return redirect()->route('task.index')->with('success', 'task deleted successfully.');
+        return redirect()->route('task.index')->with('success', 'Task deleted successfully.');
+    }
+
+    //kani na function para sa admin side for view only 
+    public function adminindex()
+    {
+        $task = Task::with(['assignedTrainees', 'assignedBy'])->latest()->get()->map(fn($t) => [
+            'id'              => $t->id,
+            'task'            => $t->task,
+            'description'     => $t->description,
+            'assigned_trainees' => $t->assignedTrainees->map(fn($tr) => [
+                'id'   => $tr->id,
+                'name' => $tr->name,
+            ]),
+            'assign_by_user'  => $t->assignedBy?->name ?? '—',
+            'priority'        => $t->priority,
+            'deadline'        => $t->deadline,
+            'status'          => $t->status,
+        ]);
+
+        $trainees = Trainee::where('status', 'active')->get();
+
+        return Inertia::render('Task/index', [
+            'task'     => $task,
+            'trainees' => $trainees,
+        ]);
     }
 }

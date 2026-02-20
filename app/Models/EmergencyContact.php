@@ -8,4 +8,15 @@ use Illuminate\Database\Eloquent\Model;
 class EmergencyContact extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+
+
+    'trainee_id',
+    'name',
+    'phonenumber',
+    'relationship',
+    'address',
+
+    ];
 }

@@ -144,6 +144,12 @@ class PrivilegeSeeder extends Seeder
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
+            [
+                'name' => 'manage trainee task',
+                'description' => 'intern logs',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
 
         ]);
     }

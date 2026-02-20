@@ -55,11 +55,9 @@ class AuthenticatedSessionController extends Controller
         if ($user->hasPrivilege('view intern dashboard')) {
             return redirect()->intended(route('traineedashboard.index'));
         }
-
         if ($user->hasPrivilege('view task')) {
-            return redirect()->intended(route('task.index'));
+            return redirect()->intended(route('task.index-admin'));
         }
-
         if ($user->hasPrivilege('view supervisor')) {
             return redirect()->intended(route('employees.index'));
         }
@@ -77,6 +75,9 @@ class AuthenticatedSessionController extends Controller
         }
         if ($user->hasPrivilege('supervisor trainee')) {
             return redirect()->intended(route('supervisortrainee.index'));
+        }
+        if ($user->hasPrivilege('view trainee task')) {
+            return redirect()->intended(route('task.index'));
         }
 
         return redirect()->intended('/');

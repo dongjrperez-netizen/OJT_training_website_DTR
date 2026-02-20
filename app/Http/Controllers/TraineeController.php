@@ -18,19 +18,21 @@ class TraineeController extends Controller
         ]);
     }
 
+
     public function show(Trainee $trainee)
     {
         $trainee->load(['documents', 'assignment.supervisor.department']);
 
         $supervisor = optional($trainee->assignment)->supervisor;
 
+    
         $supervisors = \App\Models\User::with('department')
             ->whereHas('roles', fn($q) => $q->where('name', 'Supervisor'))
             ->get()
             ->map(fn($u) => [
                 'id' => $u->id,
                 'name' => $u->name,
-                'department' => $u->department?->name,
+                'department' => $u->department?->name ?? 'Unassigned',
             ]);
 
         return Inertia::render('InternRequest/show', [
@@ -62,6 +64,6 @@ class TraineeController extends Controller
             'status'   => 'active',
         ]);
 
-        return redirect()->back()->with('message', 'Trainee account activated successfully!');
+        return redirect()->route('trainee.index')->with('message', 'Trainee account activated successfully!');
     }
 }

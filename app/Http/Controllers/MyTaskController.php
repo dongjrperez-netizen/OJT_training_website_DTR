@@ -9,12 +9,16 @@ use App\Models\Trainee;
 
 class MyTaskController extends Controller
 {
-     public function index(Request $request)
+    public function index(Request $request)
     {
-      
         $trainee = auth('trainee')->user();
-        $task = Task::with(['trainee', 'assignedBy'])
-            ->where('assign_to_user', $trainee->id)
+
+        // Query tasks through the relationship defined in Trainee model
+        // We use whereHas or directly access the relationship
+        $tasks = Task::whereHas('assignedTrainees', function($query) use ($trainee) {
+                $query->where('trainee_id', $trainee->id);
+            })
+            ->with(['assignedBy']) // We don't need 'trainee' anymore as it's many-to-many
             ->latest()
             ->get()
             ->map(fn($t) => [
@@ -25,19 +29,22 @@ class MyTaskController extends Controller
                 'deadline'       => $t->deadline, 
                 'priority'       => $t->priority,
                 'status'         => $t->status,
-               'created_at' => $t->created_at->format('l, F d, Y'),
+                'created_at'     => $t->created_at->format('l, F d, Y'),
             ]);
 
         return Inertia::render('Trainee/Mytask/index', [
-            'task' => $task,
+            'task' => $tasks,
         ]);
     }
+
     public function show($id)
     {
         $trainee = auth('trainee')->user();
 
-        $task = Task::with(['trainee', 'assignedBy'])
-            ->where('assign_to_user', $trainee->id)
+        $task = Task::whereHas('assignedTrainees', function($query) use ($trainee) {
+                $query->where('trainee_id', $trainee->id);
+            })
+            ->with(['assignedBy'])
             ->findOrFail($id);
 
         return Inertia::render('Trainee/Mytask/show', [
@@ -49,14 +56,18 @@ class MyTaskController extends Controller
                 'deadline'       => $task->deadline,
                 'priority'       => $task->priority,
                 'status'         => $task->status,
-                'created_at' => $task->created_at->format('l, F d, Y'),
+                'created_at'     => $task->created_at->format('l, F d, Y'),
             ]
         ]);
     }
+
     public function updateStatus(Request $request, $id)
     {
         $trainee = auth('trainee')->user();
-        $task = Task::where('assign_to_user', $trainee->id)->findOrFail($id);
+        
+        $task = Task::whereHas('assignedTrainees', function($query) use ($trainee) {
+            $query->where('trainee_id', $trainee->id);
+        })->findOrFail($id);
 
         $request->validate(['status' => 'required|in:pending,in_progress,completed']);
         $task->update(['status' => $request->status]);
@@ -64,7 +75,3 @@ class MyTaskController extends Controller
         return redirect()->route('mytask.show', $id)->with('success', 'Status updated!');
     }
 }
-
-
-
-

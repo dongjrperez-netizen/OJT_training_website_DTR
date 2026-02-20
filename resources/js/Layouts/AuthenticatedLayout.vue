@@ -47,7 +47,12 @@ const sidebarOpen = ref(false)
                     class="block px-4 py-2 rounded hover:bg-gray-700">
                     Intern
                 </Link>
-                <!-- End Supervisor Dashboard -->
+                <Link href="/task/index"
+                    v-if="$page.props.auth.can.includes('supervisor trainee task')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Task
+                </Link>
+                <!-- End Supervisor sidebar-->
 
 
                 <!-- Admmin Sidebar -->
@@ -67,7 +72,7 @@ const sidebarOpen = ref(false)
                     class="block px-4 py-2 rounded hover:bg-gray-700">
                     Intern Request
                 </Link>
-                <Link href="/task/index"
+                <Link href="/task/index/admin"
                     v-if="$page.props.auth.can.includes('view task')"
                     class="block px-4 py-2 rounded hover:bg-gray-700">
                     Task
@@ -114,6 +119,12 @@ const sidebarOpen = ref(false)
                     class="block px-4 py-2 rounded hover:bg-gray-700">
                     Scanner
                 </Link>
+                <Link href="/settings"
+                    v-if="$page.props.auth.can.includes('view intern dashboard')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Settings
+                </Link>
+                
 
                 <!-- End Trainees Dashboard -->
 

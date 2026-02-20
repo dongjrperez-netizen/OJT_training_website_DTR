@@ -24,7 +24,7 @@ class UserRoleSeeder extends Seeder
         $supervisorPrivileges = [
             'view supervisor dashboard',
             'supervisor trainee',
-            'view task',
+            'supervisor trainee task',
             'add task',
             'edit task',
             'delete task',

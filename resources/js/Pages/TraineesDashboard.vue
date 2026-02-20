@@ -85,7 +85,7 @@ const nextMonth = () => {
         <template #header>
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <h2 class="font-extrabold text-2xl text-gray-900 tracking-tight">
-                    Welcome back, {{ user.name.split(' ')[0] }}!
+                    Trainee Dashboard
                 </h2>
                 <span class="text-sm font-medium bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full border border-indigo-100">
                     ID: {{ user.id }}

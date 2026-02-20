@@ -19,8 +19,8 @@ use App\Http\Controllers\MyTaskController;
 use App\Http\Controllers\MyLogController;
 use App\Http\Controllers\QrSessionController;
 use App\Http\Controllers\TimeLogController;
+use App\Http\Controllers\TraineeSettings;
 use Illuminate\Http\Request;
-
 
 /*
 |--------------------------------------------------------------------------
@@ -72,10 +72,15 @@ Route::middleware('auth')->group(function () {
 
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('/task/index', [TaskController::class, 'index'])->name('task.index');
-    Route::post('/task/store', [TaskController::class, 'store'])->name('task.store');
-    Route::put('/task/{task}', [TaskController::class, 'update'])->name('task.update');
-    Route::delete('/task/{task}', [TaskController::class, 'destroy'])->name('task.destroy');
+    Route::get('/task/index',        [TaskController::class, 'index'])->name('task.index');
+    Route::get('/task/create',       [TaskController::class, 'create'])->name('task.create'); 
+    Route::post('/task/store',       [TaskController::class, 'store'])->name('task.store');
+    Route::get('/task/{task}/edit',  [TaskController::class, 'edit'])->name('task.edit');     
+    Route::put('/task/{task}',       [TaskController::class, 'update'])->name('task.update');
+    Route::delete('/task/{task}',    [TaskController::class, 'destroy'])->name('task.destroy');
+
+    //route para sa admin para makita ang tanan task
+    Route::get('/task/index/admin',        [TaskController::class, 'adminindex'])->name('task.index-admin');
 });
 
 
@@ -121,7 +126,17 @@ Route::middleware(['auth:trainee'])->group(function () {
 
     Route::get('/mytask/{task}', [MyTaskController::class, 'show'])->name('mytask.show');
     Route::put('/mytask/{task}/status', [MyTaskController::class, 'updateStatus'])->name('mytask.updateStatus');
+
 });
+
+Route::middleware('auth:trainee')->group(function () {
+    Route::get('/settings',                       [TraineeSettings::class, 'index'])->name('trainee.settings');
+    Route::put('/settings/hours',                 [TraineeSettings::class, 'updateHours'])->name('trainee.hours.update');
+    Route::post('/settings/emergency',            [TraineeSettings::class, 'storeEmergency'])->name('trainee.emergency.store');
+    Route::put('/settings/emergency/{id}',        [TraineeSettings::class, 'updateEmergency'])->name('trainee.emergency.update');
+});
+
+
 
 
 
