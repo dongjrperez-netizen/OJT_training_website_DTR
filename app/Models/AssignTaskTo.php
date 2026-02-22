@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Task;
 
 class AssignTaskTo extends Model
 {
@@ -12,4 +13,9 @@ class AssignTaskTo extends Model
         'trainee_id',
         'task_id'
     ];
+
+    public function task()
+    {
+        return $this->belongsTo(Task::class);
+    }
 }

@@ -41,9 +41,9 @@ const deleteRole = (id) => {
                         :items="roles" 
                         :show-search="true"
                     >
-                        <template #headerAction>
+                        <!-- <template #headerAction>
                             <Link 
-                                v-if="$page.props.auth.can.includes('add role')"
+                                v-if="$page.props.auth.can.includes('Add Role')"
                                 :href="route('roles.create')"
                                 class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-xs font-bold uppercase tracking-widest rounded-lg hover:bg-blue-700 transition shadow-sm"
                             >
@@ -52,12 +52,12 @@ const deleteRole = (id) => {
                                 </svg>
                                 Add Role
                             </Link>
-                        </template>
+                        </template> -->
 
                         <template #actions="{ item }">
                             <div class="flex gap-2 justify-center">
                                 <Link 
-                                    v-if="$page.props.auth.can.includes('edit role')"
+                                    v-if="$page.props.auth.can.includes('Update Role')"
                                     :href="route('roles.edit', item.id)" 
                                     class="px-3 py-1 bg-green-500 text-white text-xs rounded hover:bg-green-600 transition"
                                 >
@@ -65,7 +65,7 @@ const deleteRole = (id) => {
                                 </Link>
                                 
                                 <button 
-                                    v-if="$page.props.auth.can.includes('delete role')"
+                                    v-if="$page.props.auth.can.includes('Delete Role')"
                                     @click="deleteRole(item.id)" 
                                     class="px-3 py-1 bg-red-500 text-white text-xs rounded hover:bg-red-600 transition"
                                 >

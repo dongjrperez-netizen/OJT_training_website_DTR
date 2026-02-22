@@ -10,7 +10,6 @@ const form = useForm({
     task:        '',
     description: '',
     trainee_ids: [],
-    // Status is removed from here as it's handled by the backend default
     priority:    '',
     deadline:    '',
 })

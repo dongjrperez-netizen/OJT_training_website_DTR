@@ -22,7 +22,7 @@ const submit = () => {
 </script>
 
 <template>
-    <Head title="Edit Task" />
+    <Head title="Allow supervisor update task" />
 
     <AuthenticatedLayout>
         <template #header>

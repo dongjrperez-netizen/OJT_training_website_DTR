@@ -60,7 +60,7 @@ const getPriorityClass = (priority) => {
 
                         <template #headerAction>
                             <button
-                                v-if="$page.props.auth.can.includes('add task')"
+                                v-if="$page.props.auth.can.includes('Allow supervisor add task')"
                                 @click="router.visit(route('task.create'))"
                                 class="px-4 py-2 bg-black text-white text-xs font-bold rounded-lg hover:bg-gray-800 transition"
                             >
@@ -113,14 +113,14 @@ const getPriorityClass = (priority) => {
                             <div class="flex gap-2">
                                 <button
                                     @click="router.visit(route('task.edit', item.id))"
-                                    :disabled="!$page.props.auth.can.includes('edit task')"
+                                    :disabled="!$page.props.auth.can.includes('Allow supervisor update task')"
                                     class="p-2 text-gray-600 hover:text-blue-600 transition disabled:opacity-30"
                                 >
                                    Edit
                                 </button>
                                 <button
                                     @click="deletetask(item.id)"
-                                    :disabled="!$page.props.auth.can.includes('delete task')"
+                                    :disabled="!$page.props.auth.can.includes('Allow supervisor delete task')"
                                     class="p-2 text-gray-600 hover:text-red-600 transition disabled:opacity-30"
                                 >
                                     Delete

@@ -36,125 +36,127 @@ const sidebarOpen = ref(false)
             <!-- NAVIGATION -->
             <nav class="mt-6 space-y-2 px-4">
 
-                 <!-- Supervisor Dashboard -->
-                <Link href="/supervisor"
-                    v-if="$page.props.auth.can.includes('view supervisor dashboard')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
-                    Dashboard
-                </Link>
-                <Link href="/supervisor/trainee/index"
-                    v-if="$page.props.auth.can.includes('supervisor trainee')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
-                    Intern
-                </Link>
-                <Link href="/task/index"
-                    v-if="$page.props.auth.can.includes('supervisor trainee task')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
-                    Task
-                </Link>
-                <!-- End Supervisor sidebar-->
-
-
                 <!-- Admmin Sidebar -->
                 <Link href="/dashboard"
-                    v-if="$page.props.auth.can.includes('view dashboard')"
+                    v-if="$page.props.auth.can.includes('Admin Dashboard')"
                     class="block px-4 py-2 rounded hover:bg-gray-700">
                     Dashboard
                 </Link>
                 <Link href="/employees"
-                    v-if="$page.props.auth.can.includes('view supervisor')"
+                    v-if="$page.props.auth.can.includes('User Management')"
                     class="block px-4 py-2 rounded hover:bg-gray-700">
-                    Manage Supervisor
+                    User Management
                 </Link>
 
                 <Link href="/trainee/index"
-                    v-if="$page.props.auth.can.includes('view trainees')"
+                    v-if="$page.props.auth.can.includes('Intern Request')"
                     class="block px-4 py-2 rounded hover:bg-gray-700">
                     Intern Request
                 </Link>
                 <Link href="/task/index/admin"
-                    v-if="$page.props.auth.can.includes('view task')"
+                    v-if="$page.props.auth.can.includes('Intern Tasks')"
                     class="block px-4 py-2 rounded hover:bg-gray-700">
                     Task
                 </Link>
 
                 <Link href="/dtr"
-                    v-if="$page.props.auth.can.includes('view dtr')"
+                    v-if="$page.props.auth.can.includes('Intern Date Time Records')"
                     class="block px-4 py-2 rounded hover:bg-gray-700">
                     DTR Report
                 </Link>
                 <Link href="/qr"
-                    v-if="$page.props.auth.can.includes('view dashboard')"
+                    v-if="$page.props.auth.can.includes('QR Code')"
                     class="block px-4 py-2 rounded hover:bg-gray-700">
-                    QR Manager
+                    QR code
                 </Link>
-
-                
-
-                <!-- Trainees sidebar -->
-                 <Link href="/traineedashboard"
-                    v-if="$page.props.auth.can.includes('view intern dashboard')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
-                    Dashboard
-                </Link
-                >
-                <Link href="/mytask"
-                    v-if="$page.props.auth.can.includes('view trainee task')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
-                    Task
-                </Link>
-                <Link href="/mylog"
-                    v-if="$page.props.auth.can.includes('view intern log')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
-                    Log
-                </Link>
-                <Link href="/mylog"
-                    v-if="$page.props.auth.can.includes('view intern dashboard')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
-                    My Log
-                </Link>
-
-                <Link href="/scanner"
-                    v-if="$page.props.auth.can.includes('view intern dashboard')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
-                    Scanner
-                </Link>
-                <Link href="/settings"
-                    v-if="$page.props.auth.can.includes('view intern dashboard')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
-                    Settings
-                </Link>
-                
-
-                <!-- End Trainees Dashboard -->
 
 
 
                 <!-- SETTINGS -->
-                <div v-if="$page.props.auth.can.includes('view role') 
-                            || $page.props.auth.can.includes('view privilege')">
+                <div v-if="$page.props.auth.can.includes('Roles') 
+                            || $page.props.auth.can.includes('Privileges')
+                            || $page.props.auth.can.includes('Settings')">
 
                     <div class="px-4 py-2 text-gray-400 uppercase text-xs mt-4">
                         Settings
                     </div>
-                    <!-- <Link href="/privileges"
-                        v-if="$page.props.auth.can.includes('view privilege')"
-                        class="block px-8 py-2 rounded hover:bg-gray-700">
-                        Profile
-                    </Link> -->
-
                     <Link href="/roles"
-                        v-if="$page.props.auth.can.includes('view role')"
+                        v-if="$page.props.auth.can.includes('Roles')"
                         class="block px-8 py-2 rounded hover:bg-gray-700">
                         Roles
                     </Link>
 
                     <Link href="/privileges"
-                        v-if="$page.props.auth.can.includes('view privilege')"
+                        v-if="$page.props.auth.can.includes('Privileges')"
                         class="block px-8 py-2 rounded hover:bg-gray-700">
                         Privileges
                     </Link>
+                    <Link href="/settings/admin"
+                        v-if="$page.props.auth.can.includes('Settings')"
+                        class="block px-8 py-2 rounded hover:bg-gray-700">
+                        Setting
+                    </Link>
                 </div>
+
+                
+                <!-- Supervisor Sidebar -->
+                <Link href="/supervisor"
+                    v-if="$page.props.auth.can.includes('Supervisor Dashboard')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Dashboard
+                </Link>
+                <Link href="/supervisor/trainee/index"
+                    v-if="$page.props.auth.can.includes('View Interns')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Intern
+                </Link>
+                <Link href="/task/index"
+                    v-if="$page.props.auth.can.includes('View Intern Tasks')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Task
+                </Link>
+                <Link href="/supervisordtr"
+                    v-if="$page.props.auth.can.includes('View Intern DTR')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    DTR Report
+                </Link>
+                <!-- End Supervisor sidebar-->
+
+                
+                <!-- Trainees sidebar -->
+                 <Link href="/traineedashboard"
+                    v-if="$page.props.auth.can.includes('Trainee Dashboard')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Dashboard
+                </Link
+                >
+                <Link href="/mytask"
+                    v-if="$page.props.auth.can.includes('View Tasks')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Task
+                </Link>
+                
+                <Link href="/mylog"
+                    v-if="$page.props.auth.can.includes('View Logs')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    My Log
+                </Link>
+
+                <Link href="/scanner"
+                    v-if="$page.props.auth.can.includes('Scan QR')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Scanner
+                </Link>
+                <Link href="/settings"
+                    v-if="$page.props.auth.can.includes('View Settings')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Settings
+                </Link>
+                
+                <!-- End Trainees Dashboard -->
+
+
+
 
                 <!-- MOBILE LOGOUT (only in sidebar) -->
                 <div class="mt-6 lg:hidden">

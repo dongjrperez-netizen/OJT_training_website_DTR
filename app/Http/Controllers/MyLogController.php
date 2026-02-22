@@ -12,12 +12,10 @@ class MyLogController extends Controller
     {
         $trainee = auth('trainee')->user();
 
-        // 1. Get all trainees for the dropdown in the modal
-        // (Assuming you have a Trainee model, otherwise adjust as needed)
         $trainees = \App\Models\Trainee::all(['id', 'name']);
 
         $rawLogs = TimeLog::where('trainee_id', $trainee->id)
-            ->with('trainee') // Eager load to avoid N+1 issues
+            ->with('trainee') 
             ->latest('date')
             ->get();
 

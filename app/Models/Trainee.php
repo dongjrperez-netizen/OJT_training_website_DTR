@@ -37,13 +37,13 @@ class Trainee extends Authenticatable
     public function getAllPrivileges()
     {
         return [
-            'view intern dashboard',
-            'view trainee task',
-            'view my log',
-            'submit reports'
+            'Trainee Dashboard',
+            'View Tasks',
+            'View Logs',
+            'Scan QR',
+            'View Settings',
         ];
     }
-
     public function hasPrivilege($privilege)
     {
         return in_array($privilege, $this->getAllPrivileges());

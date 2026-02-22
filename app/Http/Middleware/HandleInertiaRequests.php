@@ -38,6 +38,11 @@ class HandleInertiaRequests extends Middleware
                 'user' => $user,
                 'can' => $user ? $user->getAllPrivileges() : [],
             ],
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+                'error'   => fn () => $request->session()->get('error'),
+                'info'    => fn () => $request->session()->get('info'),
+            ],
         ]);
     }
 }

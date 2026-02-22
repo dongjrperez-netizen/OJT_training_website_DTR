@@ -36,8 +36,14 @@ class TaskController extends Controller
 
     public function create()
     {
+        $supervisorId = auth()->id();
+
+        $trainees = Trainee::where('status', 'active')
+            ->whereHas('assignment', fn($q) => $q->where('user_id', $supervisorId))
+            ->get();
+
         return Inertia::render('Supervisor/TraineeTask/create', [
-            'trainees' => Trainee::where('status', 'active')->get(),
+            'trainees' => $trainees,
         ]);
     }
 
@@ -45,7 +51,7 @@ class TaskController extends Controller
     public function store(Request $request)
     {
         abort_if(!$request->user()->roles()->whereHas('privileges', function($q) {
-            $q->where('name', 'add task');
+            $q->where('name', 'Allow supervisor add task');
         })->exists(), 403, 'You do not have permission to create task.');
 
         $validated = $request->validate([
@@ -76,21 +82,26 @@ class TaskController extends Controller
 
     public function edit(Task $task)
     {
-        $task->load('assignedTrainees');
-        return Inertia::render('Supervisor/TraineeTask/edit', [
-            'task'     => [
-                'id'                 => $task->id,
-                'task'               => $task->task,
-                'description'        => $task->description,
-                'assigned_trainees'  => $task->assignedTrainees->map(fn($t) => ['id' => $t->id, 'name' => $t->name]),
-                'priority'           => $task->priority,
-                'deadline'           => $task->deadline,
-                'status'             => $task->status,
-            ],
-            'trainees' => Trainee::where('status', 'active')->get(),
-        ]);
+        $supervisorId = auth()->id();
 
-        
+        $task->load('assignedTrainees');
+
+        $trainees = Trainee::where('status', 'active')
+            ->whereHas('assignment', fn($q) => $q->where('user_id', $supervisorId))
+            ->get();
+
+        return Inertia::render('Supervisor/TraineeTask/edit', [
+            'task' => [
+                'id'                => $task->id,
+                'task'              => $task->task,
+                'description'       => $task->description,
+                'assigned_trainees' => $task->assignedTrainees->map(fn($t) => ['id' => $t->id, 'name' => $t->name]),
+                'priority'          => $task->priority,
+                'deadline'          => $task->deadline,
+                'status'            => $task->status,
+            ],
+            'trainees' => $trainees,
+        ]);
     }
 
     public function update(Request $request, Task $task)
@@ -125,9 +136,6 @@ class TaskController extends Controller
 
     public function destroy(Task $task)
     {
-        abort_if(!auth()->user()->roles()->whereHas('privileges', function($q) {
-            $q->where('name', 'delete task');
-        })->exists(), 403);
 
         $task->delete();
         return redirect()->route('task.index')->with('success', 'Task deleted successfully.');

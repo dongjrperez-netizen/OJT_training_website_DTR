@@ -164,9 +164,9 @@ onMounted(() => {
                         <button
                             @click="generate"
                             :disabled="form.processing"
-                            class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl transition active:scale-95 disabled:opacity-60"
+                            class="..."
                         >
-                            {{ qrSession ? '🔄 Regenerate QR' : '✦ Generate QR Code' }}
+                            {{ qrSession ? '⚠️ Deactivate Old & Generate New' : '✦ Generate QR Code' }}
                         </button>
                     </div>
 

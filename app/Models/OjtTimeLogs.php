@@ -8,4 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 class OjtTimeLogs extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'user_id',
+        'morning_in',
+        'morning_out',
+        'afternoon_in',
+        'afternoon_out',
+
+    ];
 }

@@ -14,10 +14,10 @@ return new class extends Migration
         Schema::create('ojt_time_logs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users');
-            $table->time('morning in')->nullable();
-            $table->time('morning out')->nullable();
-            $table->time('afternoon in')->nullable();
-            $table->time('afternoon out')->nullable();
+            $table->time('morning_in')->nullable();
+            $table->time('morning_out')->nullable();
+            $table->time('afternoon_in')->nullable();
+            $table->time('afternoon_out')->nullable();
             $table->timestamps();
         });
     }

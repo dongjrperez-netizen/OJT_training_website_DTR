@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->string('task');
             $table->longtext('description')->nullable();
-            $table->foreignId('assign_to_user')->nullable()->constrained('trainees')->onDelete('cascade');
             $table->foreignId('assign_by_user')->nullable()->constrained('users')->onDelete('cascade');
             $table->string('priority');
             $table->date('deadline')->nullable();

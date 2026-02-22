@@ -1,12 +1,14 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
-import { Head, useForm } from '@inertiajs/vue3'
+import { Head, useForm, router } from '@inertiajs/vue3'
 import { ref, onUnmounted } from 'vue'
 
 let html5QrCode = null
 const scanStatus  = ref(null)
 const scanMessage = ref('')
 const isScanning  = ref(false)
+const showModal   = ref(false)
+
 
 const loadScannerLib = () => {
     return new Promise((resolve) => {
@@ -46,27 +48,69 @@ const stopScanner = () => {
     isScanning.value = false
 }
 
-const scanForm = useForm({})
 
-const onScanSuccess = (decodedText) => {
+
+const onScanSuccess = async (decodedText) => {
     stopScanner()
-    const parts = decodedText.split('/')
-    const token = parts[parts.length - 1]
-    scanForm.get(route('qr.scan', token), {
-        onSuccess: (page) => {
-            scanStatus.value  = 'success'
-            scanMessage.value = page.props.flash?.success ?? 'Attendance recorded!'
-        },
-        onError: () => {
-            scanStatus.value  = 'error'
-            scanMessage.value = 'Invalid or expired QR code.'
-        }
-    })
+
+    // Get location at scan time
+    let coords = null
+    try {
+        coords = await new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(
+                (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+                () => reject('Location denied'),
+                { enableHighAccuracy: true, timeout: 10000 }
+            )
+        })
+    } catch (err) {
+        scanStatus.value  = 'error'
+        scanMessage.value = 'Location access is required to clock in. Please allow location permission.'
+        showModal.value   = true
+        return
+    }
+
+    const token = decodedText.includes('/') ? decodedText.split('/').pop() : decodedText
+
+    try {
+        const url = new URL(route('qr.scan', token), window.location.origin)
+        url.searchParams.set('lat', coords.lat)
+        url.searchParams.set('lng', coords.lng)
+
+        const res = await fetch(url.toString(), {
+            credentials: 'same-origin',
+            headers: {
+                'Accept':           'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN':     document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+            },
+        })
+
+        const data = await res.json()
+
+        scanStatus.value  = res.ok ? 'success' : 'error'
+        scanMessage.value = data.message ?? 'Something went wrong.'
+
+    } catch (e) {
+        scanStatus.value  = 'error'
+        scanMessage.value = 'Network error. Please try again.'
+    }
+
+    showModal.value = true
 }
 
+const closeModalAndRedirect = () => {
+    showModal.value = false
+    if (scanStatus.value === 'success') {
+        router.visit(route('mylog.index'))
+    } else {
+        resetScanner()
+    }
+}
 const resetScanner = () => {
     scanStatus.value  = null
     scanMessage.value = ''
+    showModal.value = false
     startScanner()
 }
 
@@ -167,7 +211,30 @@ onUnmounted(() => stopScanner())
                     </div>
                 </div>
 
-            </div>
+            </div>        
         </div>
+
+
+        <Teleport to="body">
+            <div v-if="showModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60">
+                <div class="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl text-center transform transition-all scale-100">
+                    <div :class="scanStatus === 'success' ? 'bg-green-100' : 'bg-red-100'" 
+                         class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        </div>
+
+                    <h3 class="text-2xl font-black text-gray-900 mb-2">
+                        {{ scanStatus === 'success' ? 'Awesome!' : 'Oops!' }}
+                    </h3>
+                    <p class="text-gray-600 mb-8">{{ scanMessage }}</p>
+
+                    <button @click="closeModalAndRedirect" 
+                        :class="scanStatus === 'success' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'"
+                        class="w-full py-4 text-white font-bold rounded-2xl shadow-lg transition active:scale-95">
+                        {{ scanStatus === 'success' ? 'View My Logs' : 'Try Again' }}
+                    </button>
+                </div>
+            </div>
+        </Teleport>
+        
     </AuthenticatedLayout>
 </template>

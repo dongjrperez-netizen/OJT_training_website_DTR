@@ -12,7 +12,7 @@ class RolesController extends Controller
     public function index(Request $request)
     {
 
-        abort_if(!$request->user()->hasPrivilege('view role'), 403);
+        abort_if(!$request->user()->hasPrivilege('Roles'), 403);
         $roles = Role::with('privileges')->get();
         return Inertia::render('Roles/index', [
             'roles' => $roles

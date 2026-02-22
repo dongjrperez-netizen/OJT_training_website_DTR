@@ -10,6 +10,7 @@ use App\Http\Controllers\RolesController;
 use App\Http\Controllers\PrivilegeController;
 use App\Http\Controllers\SupervisorDashboardController;
 use App\Http\Controllers\SupervisorTraineeController;
+use App\Http\Controllers\SupervisorTraineeDtrController;
 use App\Http\Controllers\TraineeController;
 use App\Http\Controllers\TraineesDashboardController;
 use App\Http\Controllers\DTRController;
@@ -20,6 +21,9 @@ use App\Http\Controllers\MyLogController;
 use App\Http\Controllers\QrSessionController;
 use App\Http\Controllers\TimeLogController;
 use App\Http\Controllers\TraineeSettings;
+use App\Http\Controllers\AdminSettingController;
+use App\Http\Controllers\AdminDashboard;
+
 use Illuminate\Http\Request;
 
 /*
@@ -42,13 +46,16 @@ Route::get('/', function () {
     ]);
 })->name('welcome');
 
-Route::get('/dashboard', function (Request $request) {
-    abort_if(!$request->user()->hasPrivilege('view dashboard'), 403);
-    return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Route::get('/dashboard', function (Request $request) {
+//     abort_if(!$request->user()->hasPrivilege('view dashboard'), 403);
+//     return Inertia::render('Dashboard');
+// })->middleware(['auth', 'verified'])->name('dashboard');
 
 
+Route::middleware(['auth'])->group(function (){
+    Route::get('/dashboard', [AdminDashboard::class, 'index'])->name('dashboard');
 
+});
 Route::middleware(['auth'])->group(function () {
       Route::resource('roles', RolesController::class);
 });
@@ -61,6 +68,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('dtr', DTRController::class);
 });
 
+
+//sa admin ni nga DRT tanan trainees dtr e fectch ani
 Route::middleware('auth')->group(function () {
     Route::get('/dtr', [DtrController::class, 'index'])->name('dtr.index');
     Route::post('/dtr', [DtrController::class, 'store'])->name('dtr.store');
@@ -69,6 +78,15 @@ Route::middleware('auth')->group(function () {
 
 });
 
+//while kaning isa is sa supervisor kuhaon lang ang specific trainees na under sa iya
+
+Route::middleware('auth')->group(function () {
+    Route::get('/supervisordtr', [SupervisorTraineeDtrController::class, 'index'])->name('supervisordtr.index');
+    // Route::post('/dtr', [DtrController::class, 'store'])->name('dtr.store');
+    // Route::put('/dtr/{dtr}', [DtrController::class, 'update'])->name('dtr.update');
+    // Route::delete('/dtr/{dtr}', [DtrController::class, 'destroy'])->name('dtr.destroy');
+
+});
 
 
 Route::middleware(['auth'])->group(function () {
@@ -81,6 +99,16 @@ Route::middleware(['auth'])->group(function () {
 
     //route para sa admin para makita ang tanan task
     Route::get('/task/index/admin',        [TaskController::class, 'adminindex'])->name('task.index-admin');
+});
+
+
+//settings ni para sa admin 
+Route::middleware('auth')->group(function() {
+    Route::get('/settings/admin', [AdminSettingController::class, 'index'])->name('settingsadmin.index');
+    Route::post('/settings/admin/store', [AdminSettingController::class, 'store'])->name('settingsadmin.store');
+    Route::post('/settings/office-location', [AdminSettingController::class, 'storeOfficeLocation'])->name('settings.office-location.store');
+    Route::get('/api/search-location', [AdminSettingController::class, 'searchLocation'])
+    ->name('api.search-location');
 });
 
 
@@ -123,7 +151,8 @@ Route::middleware(['auth:trainee'])->group(function () {
 
     Route::get('/scanner', [TimeLogController::class, 'scanner'])->name('scanner.index');
     Route::get('/qr/scan/{token}', [TimeLogController::class, 'scan'])->name('qr.scan');
-
+    Route::post('/qr/confirm/{token}', [TimeLogController::class, 'confirmScan'])->name('qr.confirm');
+    
     Route::get('/mytask/{task}', [MyTaskController::class, 'show'])->name('mytask.show');
     Route::put('/mytask/{task}/status', [MyTaskController::class, 'updateStatus'])->name('mytask.updateStatus');
 

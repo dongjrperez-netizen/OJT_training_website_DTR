@@ -9,10 +9,7 @@ class Privilege extends Model
 {
     use HasFactory;
 
-    protected $fillable = [
-        'name',
-        'description'
-    ];
+    protected $fillable = ['name', 'role', 'actions'];
 
     public function roles()
     {

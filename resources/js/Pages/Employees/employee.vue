@@ -111,7 +111,7 @@ const getRoleClass = (role) => {
                     >
                         <template #headerAction>
                             <button
-                                v-if="$page.props.auth.can.includes('add supervisor')"
+                                v-if="$page.props.auth.can.includes('Create User')"
                                 @click="openAdd"
                                 class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-xs font-bold uppercase tracking-widest rounded-lg hover:bg-blue-700 transition shadow-sm"
                             >
@@ -149,7 +149,7 @@ const getRoleClass = (role) => {
                         <template #actions="{ item }">
                             <div class="flex gap-2 justify-center">
                                 <button 
-                                    v-if="$page.props.auth.can.includes('edit supervisor')"
+                                    v-if="$page.props.auth.can.includes('Update User')"
                                     @click="openEdit(item)"
                                     class="px-3 py-1 bg-green-500 text-white text-xs rounded hover:bg-green-600 transition"
                                 >
@@ -157,7 +157,7 @@ const getRoleClass = (role) => {
                                 </button>
 
                                 <button 
-                                    v-if="$page.props.auth.can.includes('delete supervisor')"
+                                    v-if="$page.props.auth.can.includes('Delete User')"
                                     @click="deleteEmployee(item.id)"
                                     class="px-3 py-1 bg-red-500 text-white text-xs rounded hover:bg-red-600 transition"
                                 >

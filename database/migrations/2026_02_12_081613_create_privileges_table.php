@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('privileges', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('description')->nullable();
+            $table->string('role');
+            $table->string('actions');
             $table->timestamps();
         });
     }

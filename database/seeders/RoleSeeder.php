@@ -19,7 +19,7 @@ class RoleSeeder extends Seeder
             ],
             [
                 'id' => 2,
-                'name' => 'supervisor',
+                'name' => 'Supervisor',
                 'description' => 'Department management',
                 'created_at' => now(),
                 'updated_at' => now(),

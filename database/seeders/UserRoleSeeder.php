@@ -9,8 +9,7 @@ class UserRoleSeeder extends Seeder
 {
     public function run(): void
     {
-        // Admin (roleID 1) gets all privileges
-        for ($i = 1; $i <= 13; $i++) {
+        for ($i = 1; $i <= 14; $i++) {
             DB::table('user_roles')->insert([
                 'privilegeID' => $i,
                 'roleID' => 1,
@@ -22,13 +21,13 @@ class UserRoleSeeder extends Seeder
         
 
         $supervisorPrivileges = [
-            'view supervisor dashboard',
-            'supervisor trainee',
-            'supervisor trainee task',
-            'add task',
-            'edit task',
-            'delete task',
-            'view dtr',
+            'Supervisor Dashboard',
+            'View Interns',
+            'View Intern Tasks',
+            'View Intern DTR',
+            'Add Task',
+            'Update Task',
+            'Delete Task',
         ];
 
         foreach ($supervisorPrivileges as $name) {

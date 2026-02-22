@@ -46,38 +46,18 @@ class AuthenticatedSessionController extends Controller
         }
 
         // $user = $request->user();
-        if ($user->hasPrivilege('view dashboard')) {
+        if ($user->hasPrivilege('Admin Dashboard')) {
             return redirect()->intended(route('dashboard'));
         }
-        if ($user->hasPrivilege('view supervisor dashboard')) {
+
+        //Supervisor
+        if ($user->hasPrivilege('Supervisor Dashboard')) {
             return redirect()->intended(route('supervisor.index'));
         }
-        if ($user->hasPrivilege('view intern dashboard')) {
+
+        //trainees
+        if ($user->hasPrivilege('Trainee Dashboard')) {
             return redirect()->intended(route('traineedashboard.index'));
-        }
-        if ($user->hasPrivilege('view task')) {
-            return redirect()->intended(route('task.index-admin'));
-        }
-        if ($user->hasPrivilege('view supervisor')) {
-            return redirect()->intended(route('employees.index'));
-        }
-        if ($user->hasPrivilege('view dtr')) {
-            return redirect()->intended(route('dtr.index'));
-        }
-        if ($user->hasPrivilege('view role')) {
-            return redirect()->intended(route('roles.index'));
-        }
-        if ($user->hasPrivilege('view privilege')) {
-            return redirect()->intended(route('privileges.index'));
-        }
-        if ($user->hasPrivilege('view trainee task')) {
-            return redirect()->intended(route('mytask.index'));
-        }
-        if ($user->hasPrivilege('supervisor trainee')) {
-            return redirect()->intended(route('supervisortrainee.index'));
-        }
-        if ($user->hasPrivilege('view trainee task')) {
-            return redirect()->intended(route('task.index'));
         }
 
         return redirect()->intended('/');

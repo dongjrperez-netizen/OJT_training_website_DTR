@@ -14,6 +14,7 @@ class QrSession extends Model
         'generated_by',
         'valid_from',
         'valid_until',
+        'is_active',
     ];
 
     public function generatedBy()

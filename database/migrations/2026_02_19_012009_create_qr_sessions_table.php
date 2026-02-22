@@ -14,6 +14,7 @@ return new class extends Migration
             $table->foreignId('generated_by')->constrained('users')->onDelete('cascade');
             $table->date('valid_from');
             $table->date('valid_until');
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }
