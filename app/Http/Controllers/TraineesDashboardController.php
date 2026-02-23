@@ -8,6 +8,7 @@ use App\Models\AssignTaskTo;
 use App\Models\TimeLog;
 use App\Models\QrSession;
 use App\Models\Task;
+use Carbon\Carbon;
 
 class TraineesDashboardController extends Controller
 {
@@ -16,16 +17,14 @@ class TraineesDashboardController extends Controller
         $trainee      = auth('trainee')->user();
         $traineeHours = TraineesHours::where('trainee_id', $trainee->id)->first();
 
-
         $activeSession = QrSession::where('is_active', true)->first();
         $scanUrl = $activeSession ? route('qr.scan', ['token' => $activeSession->token]) : null;
 
-        // Get today's log to determine current clock state
-        $todayLog =  TimeLog::where('trainee_id', $trainee->id)
+        $todayLog = TimeLog::where('trainee_id', $trainee->id)
             ->whereDate('date', today())
             ->first();
 
-        $clockState = 'none'; // no session
+        $clockState = 'none';
         if ($activeSession && $todayLog) {
             if    (!$todayLog->morning_in)    $clockState = 'morning_in';
             elseif(!$todayLog->morning_out)   $clockState = 'morning_out';
@@ -36,14 +35,28 @@ class TraineesDashboardController extends Controller
             $clockState = 'morning_in';
         }
 
-
         $totalTasks     = AssignTaskTo::where('trainee_id', $trainee->id)->count();
         $completedTasks = AssignTaskTo::where('trainee_id', $trainee->id)
             ->whereHas('task', fn($q) => $q->where('status', 'completed'))
             ->count();
 
-        $remainingHours = (float) ($traineeHours?->remaininghours ?? 0);
-        $remainingDays  = $remainingHours > 0 ? ceil($remainingHours / 9) : 0;
+        $currentHoursLive = TimeLog::where('trainee_id', $trainee->id)
+            ->whereNotNull('morning_in')
+            ->whereNotNull('morning_out')
+            ->whereNotNull('afternoon_in')
+            ->whereNotNull('afternoon_out')
+            ->get()
+            ->sum(function ($log) {
+                return (
+                    Carbon::parse($log->morning_in)->diffInMinutes(Carbon::parse($log->morning_out)) +
+                    Carbon::parse($log->afternoon_in)->diffInMinutes(Carbon::parse($log->afternoon_out))
+                ) / 60;
+            });
+
+        $currentHoursLive = round($currentHoursLive, 1);
+        $requiredHours    = (float) ($traineeHours?->requiredhours ?? 0);
+        $remainingHours   = max(0, $requiredHours - $currentHoursLive);
+        $remainingDays    = $remainingHours > 0 ? ceil($remainingHours / 9) : 0;
 
         $recentLogs = TimeLog::where('trainee_id', $trainee->id)
             ->orderByDesc('date')
@@ -70,7 +83,6 @@ class TraineesDashboardController extends Controller
             ]);
 
         return Inertia::render('TraineesDashboard', [
-
             'trainee' => [
                 'name'        => $trainee->name,
                 'id'          => 'INT-' . str_pad($trainee->id, 4, '0', STR_PAD_LEFT),
@@ -82,26 +94,25 @@ class TraineesDashboardController extends Controller
                 'status'      => $trainee->status,
             ],
             'traineeHours' => [
-                'currenthours'   => $traineeHours?->currenthours   ?? 0,
-                'requiredhours'  => $traineeHours?->requiredhours  ?? 0,
-                'remaininghours' => $traineeHours?->remaininghours ?? 0,
+                'currenthours'   => $currentHoursLive,
+                'requiredhours'  => $requiredHours,
+                'remaininghours' => $remainingHours,  
             ],
             'taskStats' => [
                 'completed' => $completedTasks,
                 'total'     => $totalTasks,
             ],
-                'remainingDays' => $remainingDays,
-                'recentLogs'    => $recentLogs,
-                'pendingTasks'  => $pendingTasks,
-
-                'scanUrl'    => $scanUrl,
-                'clockState' => $clockState,
-                'todayLog'   => $todayLog ? [
-                    'morning_in'    => $todayLog->morning_in,
-                    'morning_out'   => $todayLog->morning_out,
-                    'afternoon_in'  => $todayLog->afternoon_in,
-                    'afternoon_out' => $todayLog->afternoon_out,
-                ] : null,
+            'remainingDays' => $remainingDays,
+            'recentLogs'    => $recentLogs,
+            'pendingTasks'  => $pendingTasks,
+            'scanUrl'       => $scanUrl,
+            'clockState'    => $clockState,
+            'todayLog'      => $todayLog ? [
+                'morning_in'    => $todayLog->morning_in,
+                'morning_out'   => $todayLog->morning_out,
+                'afternoon_in'  => $todayLog->afternoon_in,
+                'afternoon_out' => $todayLog->afternoon_out,
+            ] : null,
         ]);
     }
 }

@@ -147,14 +147,14 @@ const getPriorityDot = (priority) => {
                                         </div>
                                     </div>
 
-                                    <!-- Status display — NOT a clickable link -->
+                                    <!-- Status display — ALL DONE -->
                                     <div v-if="clockState === 'done'"
                                         class="w-full py-4 px-4 bg-green-400 text-white font-black rounded-xl text-center text-sm">
                                         ✅ ALL DONE FOR TODAY
                                     </div>
 
-                                    <!-- Scan button — goes to the scanner page -->
-                                    <Link v-if="scanUrl && clockState !== 'done'"
+                                    <!-- Scan button — active session -->
+                                    <Link v-else-if="scanUrl && clockState !== 'done'"
                                         :href="route('scanner.index')"
                                         class="block w-full py-4 px-4 bg-white text-indigo-700 font-black rounded-xl hover:bg-indigo-50 transition transform active:scale-95 shadow-xl text-center text-sm">
                                         {{
@@ -166,6 +166,7 @@ const getPriorityDot = (priority) => {
                                         }}
                                     </Link>
 
+                                    <!-- No active session -->
                                     <div v-else
                                         class="w-full py-4 px-4 bg-white/10 text-white/50 font-black rounded-xl text-center text-sm cursor-not-allowed">
                                         NO ACTIVE QR SESSION
@@ -233,19 +234,6 @@ const getPriorityDot = (priority) => {
                                 </div>
                             </div>
                         </div>
-
-                        <!-- Recent Logs -->
-                        <tr v-for="log in recentLogs" :key="log.date" class="text-sm">
-                            <td class="px-6 py-4 font-medium text-gray-700">{{ formatDate(log.date) }}</td>
-                            <td class="px-6 py-4 text-gray-500">{{ formatTime(log.morning_in) }}</td>
-                            <td class="px-6 py-4 text-gray-500">{{ formatTime(log.afternoon_out) }}</td>
-                            <td class="px-6 py-4 text-right">
-                                <span :class="getLogStatus(log).cls"
-                                    class="px-2 py-1 rounded text-[10px] font-black uppercase">
-                                    {{ getLogStatus(log).label }}
-                                </span>
-                            </td>
-                        </tr>
                     </div>
 
                     <div class="lg:col-span-4 space-y-6">

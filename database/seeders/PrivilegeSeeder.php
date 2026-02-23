@@ -19,7 +19,7 @@ class PrivilegeSeeder extends Seeder
             ['name' => 'Delete User',               'role' => 'admin', 'actions' => 'delete', 'created_at' => now(), 'updated_at' => now()],
             ['name' => 'Privileges',                'role' => 'admin', 'actions' => 'view',   'created_at' => now(), 'updated_at' => now()],
             ['name' => 'Roles',                     'role' => 'admin', 'actions' => 'view',   'created_at' => now(), 'updated_at' => now()],
-            // ['name' => 'Add Role',                  'role' => 'admin', 'actions' => 'create', 'created_at' => now(), 'updated_at' => now()],
+            ['name' => 'Intern DRT Request',        'role' => 'admin', 'actions' => 'view', 'created_at' => now(), 'updated_at' => now()],
             ['name' => 'Update Role',               'role' => 'admin', 'actions' => 'edit',   'created_at' => now(), 'updated_at' => now()],
             ['name' => 'Delete Role',               'role' => 'admin', 'actions' => 'delete', 'created_at' => now(), 'updated_at' => now()],
             ['name' => 'Intern Request',            'role' => 'admin', 'actions' => 'view',   'created_at' => now(), 'updated_at' => now()],
@@ -36,6 +36,7 @@ class PrivilegeSeeder extends Seeder
             ['name' => 'Add Task',                  'role' => 'supervisor', 'actions' => 'create', 'created_at' => now(), 'updated_at' => now()],
             ['name' => 'Update Task',               'role' => 'supervisor', 'actions' => 'edit',   'created_at' => now(), 'updated_at' => now()],
             ['name' => 'Delete Task',               'role' => 'supervisor', 'actions' => 'delete', 'created_at' => now(), 'updated_at' => now()],
+            ['name' => 'View Intern DTR Request',   'role' => 'supervisor', 'actions' => 'view', 'created_at' => now(), 'updated_at' => now()],
 
             // ── TRAINEE ROLE ─────────────────────────────────────────
             ['name' => 'Trainee Dashboard',         'role' => 'trainee', 'actions' => 'view',   'created_at' => now(), 'updated_at' => now()],

@@ -3,7 +3,7 @@
 <script setup>
 import { ref } from 'vue'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
-import { Head, Link, router } from '@inertiajs/vue3' // Import Link
+import { Head, Link, router } from '@inertiajs/vue3' 
 import Table from '@/Components/Table.vue'
 
 const props = defineProps({

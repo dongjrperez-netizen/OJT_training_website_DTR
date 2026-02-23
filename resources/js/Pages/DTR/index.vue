@@ -112,15 +112,6 @@ const deleteLog = (id) => {
                         :items="dtrLogs"
                         :show-search="true"
                     >
-                        <template #headerAction>
-                            <button
-                                @click="openAdd"
-                                class="px-4 py-2 bg-blue-600 text-white text-xs rounded-lg hover:bg-blue-700"
-                            >
-                                Add Log
-                            </button>
-                        </template>
-
                         <!-- Date -->
                         <template #cell-date="{ item }">
                             <span class="text-sm text-gray-700">{{ formatDate(item.date) }}</span>

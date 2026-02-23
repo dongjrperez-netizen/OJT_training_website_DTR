@@ -13,12 +13,10 @@ class MyTaskController extends Controller
     {
         $trainee = auth('trainee')->user();
 
-        // Query tasks through the relationship defined in Trainee model
-        // We use whereHas or directly access the relationship
         $tasks = Task::whereHas('assignedTrainees', function($query) use ($trainee) {
                 $query->where('trainee_id', $trainee->id);
             })
-            ->with(['assignedBy']) // We don't need 'trainee' anymore as it's many-to-many
+            ->with(['assignedBy']) 
             ->latest()
             ->get()
             ->map(fn($t) => [

@@ -15,8 +15,6 @@ const showConfirmModal = ref(false)
 const form = useForm({
     trainee_id: props.trainee?.id,
     supervisor_id: props.supervisor?.id ?? null,
-    password: '',
-    password_confirmation: '',
 })
 
 const departments = computed(() => {
@@ -37,8 +35,7 @@ const submitActivation = () => {
     form.post(route('trainee.create-account'), {
         preserveScroll: true,
         onSuccess: () => {
-            showConfirmModal.value = false;
-            form.reset('password', 'password_confirmation');
+            showConfirmModal.value = false
         },
     })
 }
@@ -76,22 +73,18 @@ const submitActivation = () => {
                                      <label class="text-[10px] font-bold text-gray-400 uppercase">Email Address</label>
                                      <p class="text-sm font-medium text-gray-800">{{ trainee?.email ?? '—' }}</p>
                                  </div>
-
                                  <div>
                                      <label class="text-[10px] font-bold text-gray-400 uppercase">School / University</label>
                                      <p class="text-sm font-medium text-gray-800">{{ trainee?.school ?? '—' }}</p>
                                  </div>
-
                                  <div>
                                      <label class="text-[10px] font-bold text-gray-400 uppercase">Gender</label>
                                      <p class="text-sm font-medium text-gray-800 capitalize">{{ trainee?.gender ?? '—' }}</p>
                                  </div>
-
                                  <div>
                                      <label class="text-[10px] font-bold text-gray-400 uppercase">Contact Number</label>
                                      <p class="text-sm font-medium text-gray-800">{{ trainee?.phonenumber ?? '—' }}</p>
                                  </div>
-
                                  <div class="md:col-span-2">
                                      <label class="text-[10px] font-bold text-gray-400 uppercase">Home Address</label>
                                      <p class="text-sm font-medium text-gray-800">{{ trainee?.address ?? '—' }}</p>
@@ -110,9 +103,10 @@ const submitActivation = () => {
                         </div>
                     </div>
 
+                    <!-- Sidebar -->
                     <div class="space-y-6">
                         <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-                            <h3 class="text-sm font-bold text-gray-900 mb-4">Account Activation</h3>
+                            <h3 class="text-sm font-bold text-gray-900 mb-4">Account Approval</h3>
 
                             <form @submit.prevent="showConfirmModal = true" class="space-y-4">
                                 <div>
@@ -150,18 +144,12 @@ const submitActivation = () => {
                                     </div>
                                 </div>
 
-                                <div v-if="form.supervisor_id">
-                                    <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Set Password</label>
-                                    <input v-model="form.password" type="password" class="w-full border-gray-300 rounded-xl text-sm mb-2" placeholder="Password" required />
-                                    <input v-model="form.password_confirmation" type="password" class="w-full border-gray-300 rounded-xl text-sm" placeholder="Confirm Password" required />
-                                </div>
-
                                 <button
                                     type="submit"
-                                    :disabled="form.processing || !form.supervisor_id || !form.password"
-                                    class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-xl hover:bg-blue-700 disabled:opacity-50 transition"
+                                    :disabled="form.processing || !form.supervisor_id"
+                                    class="w-full bg-green-600 text-white font-bold py-3 px-4 rounded-xl hover:bg-green-700 disabled:opacity-50 transition"
                                 >
-                                    Activate Account
+                                    Approve Account
                                 </button>
                             </form>
                         </div>
@@ -171,13 +159,13 @@ const submitActivation = () => {
             </div>
         </div>
 
+        <!-- Confirm Modal -->
         <div v-if="showConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-            <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl animate-in zoom-in duration-200">
-                <h3 class="text-lg font-bold text-gray-900 mb-2">Confirm Activation</h3>
+            <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-xl">
+                <h3 class="text-lg font-bold text-gray-900 mb-2">Confirm Approval</h3>
                 <p class="text-gray-500 text-sm mb-6">
-                    Are you sure you want to activate the account for <strong>{{ trainee?.name }}</strong>? This will grant them access to the system.
+                    Are you sure you want to approve the account for <strong>{{ trainee?.name }}</strong>? This will grant them access to the system.
                 </p>
-                
                 <div class="flex space-x-3">
                     <button 
                         type="button"
@@ -190,9 +178,9 @@ const submitActivation = () => {
                         type="button"
                         @click="submitActivation" 
                         :disabled="form.processing"
-                        class="flex-1 py-2 text-sm font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition disabled:opacity-50"
+                        class="flex-1 py-2 text-sm font-semibold text-white bg-green-600 rounded-xl hover:bg-green-700 transition disabled:opacity-50"
                     >
-                        {{ form.processing ? 'Activating...' : 'Yes, Activate' }}
+                        {{ form.processing ? 'Approving...' : 'Yes, Approve' }}
                     </button>
                 </div>
             </div>

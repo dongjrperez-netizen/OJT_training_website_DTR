@@ -23,7 +23,7 @@ use App\Http\Controllers\TimeLogController;
 use App\Http\Controllers\TraineeSettings;
 use App\Http\Controllers\AdminSettingController;
 use App\Http\Controllers\AdminDashboard;
-
+use App\Http\Controllers\DtrDownloadRequestController;
 use Illuminate\Http\Request;
 
 /*
@@ -45,12 +45,6 @@ Route::get('/', function () {
         'phpVersion' => PHP_VERSION,
     ]);
 })->name('welcome');
-
-// Route::get('/dashboard', function (Request $request) {
-//     abort_if(!$request->user()->hasPrivilege('view dashboard'), 403);
-//     return Inertia::render('Dashboard');
-// })->middleware(['auth', 'verified'])->name('dashboard');
-
 
 Route::middleware(['auth'])->group(function (){
     Route::get('/dashboard', [AdminDashboard::class, 'index'])->name('dashboard');
@@ -79,7 +73,6 @@ Route::middleware('auth')->group(function () {
 });
 
 //while kaning isa is sa supervisor kuhaon lang ang specific trainees na under sa iya
-
 Route::middleware('auth')->group(function () {
     Route::get('/supervisordtr', [SupervisorTraineeDtrController::class, 'index'])->name('supervisordtr.index');
     // Route::post('/dtr', [DtrController::class, 'store'])->name('dtr.store');
@@ -111,6 +104,15 @@ Route::middleware('auth')->group(function() {
     ->name('api.search-location');
 });
 
+//dtr request for  admin side,
+Route::middleware('auth')->group(function () {
+    Route::get('dtr/request/admin',[DtrDownloadRequestController::class, 'DtrRequestAdmin'])->name('adminsidedtrrequest.dtrrequestadmin');
+    Route::get('/supervisor/dtr/requests', [DtrDownloadRequestController::class, 'DtrRequestSupervisor'])->name('supervisor.dtr.request.index');
+    Route::patch('/dtr/requests/{dtrDownloadRequest}/approve', [DtrDownloadRequestController::class, 'approve'])->name('dtr.request.approve');
+    Route::patch('/dtr/requests/{dtrDownloadRequest}/reject',  [DtrDownloadRequestController::class, 'reject'])->name('dtr.request.reject');
+});
+
+
 
 Route::middleware('auth')->group(function () {
       Route::get('/trainee/index', [TraineeController::class, 'index'])->name('trainee.index');
@@ -126,6 +128,7 @@ Route::middleware('auth')->group(function () {
 });
 
 
+//intern registration
 Route::get('/application', [ApplicationController::class, 'index'])->name('application.index');
 Route::post('/application/store', [ApplicationController::class, 'store'])->name('application.store');
 
@@ -135,6 +138,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
 Route::middleware('auth')->group(function () {
     Route::get('/qr', [QrSessionController::class, 'index'])->name('qr.index');
     Route::post('/qr/generate', [QrSessionController::class, 'generate'])->name('qr.generate');
@@ -147,7 +151,13 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth:trainee'])->group(function () {
     Route::resource('traineedashboard', TraineesDashboardController::class);
     Route::get('/mytask', [MyTaskController::class, 'index'])->name('mytask.index');
-    Route::get('/mylog', [MyLogController::class, 'index'])->name('mylog.index');
+    Route::get('/mylog',     [MyLogController::class, 'index'])->name('mylog.index');
+    Route::get('/mylog/dtr', [MyLogController::class, 'dtr'])->name('mylog.dtr');
+    Route::get('/mylog/adddtr', [MyLogController::class, 'addDtr'])->name('mylog.adddtr');
+    Route::post('/dtr/bulk',     [MyLogController::class, 'storeBulk'])->name('dtr.store-bulk');
+
+    Route::post('/dtr-requests', [DtrDownloadRequestController::class, 'store'])->name('dtr-requests.store');
+    Route::get('/dtr/requests/{dtrDownloadRequest}/download', [DtrDownloadRequestController::class, 'download'])->name('dtr.request.download');
 
     Route::get('/scanner', [TimeLogController::class, 'scanner'])->name('scanner.index');
     Route::get('/qr/scan/{token}', [TimeLogController::class, 'scan'])->name('qr.scan');

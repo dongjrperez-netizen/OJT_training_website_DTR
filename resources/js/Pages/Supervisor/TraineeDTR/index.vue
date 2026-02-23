@@ -1,3 +1,4 @@
+<!-- supervisor/index -->
 <script setup>
 import { ref } from 'vue'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'

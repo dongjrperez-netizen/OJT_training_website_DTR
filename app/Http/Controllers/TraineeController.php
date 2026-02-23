@@ -47,23 +47,22 @@ class TraineeController extends Controller
     }
 
 
-   public function createAccount(Request $request)
+    public function createAccount(Request $request)
     {
         $request->validate([
             'trainee_id'    => 'required|exists:trainees,id',
             'supervisor_id' => 'required|exists:users,id',
-            'password'      => 'required|string|min:8|confirmed',
         ]);
 
         TraineesAssignment::updateOrCreate(
             ['trainee_id' => $request->trainee_id],
             ['user_id'    => $request->supervisor_id],
         );
+
         Trainee::findOrFail($request->trainee_id)->update([
-            'password' => Hash::make($request->password),
-            'status'   => 'active',
+            'status' => 'active',
         ]);
 
-        return redirect()->route('trainee.index')->with('message', 'Trainee account activated successfully!');
+        return redirect()->route('trainee.index')->with('message', 'Trainee account approved successfully!');
     }
 }

@@ -51,7 +51,7 @@ class TaskController extends Controller
     public function store(Request $request)
     {
         abort_if(!$request->user()->roles()->whereHas('privileges', function($q) {
-            $q->where('name', 'Allow supervisor add task');
+            $q->where('name', 'Add Task');
         })->exists(), 403, 'You do not have permission to create task.');
 
         $validated = $request->validate([
@@ -113,7 +113,7 @@ class TaskController extends Controller
             'trainee_ids.*'    => 'exists:trainees,id',
             'priority'         => 'required|in:low,medium,high,critical',
             'deadline'         => 'required|date',
-            'status'           => 'required|in:pending,in_progress,completed',
+            'status'           => 'required|in:pending,in_progress,completed,revision',
         ]);
 
         $validated['assign_by_user'] = auth()->id();

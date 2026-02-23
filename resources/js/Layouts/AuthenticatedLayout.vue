@@ -47,12 +47,6 @@ const sidebarOpen = ref(false)
                     class="block px-4 py-2 rounded hover:bg-gray-700">
                     User Management
                 </Link>
-
-                <Link href="/trainee/index"
-                    v-if="$page.props.auth.can.includes('Intern Request')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
-                    Intern Request
-                </Link>
                 <Link href="/task/index/admin"
                     v-if="$page.props.auth.can.includes('Intern Tasks')"
                     class="block px-4 py-2 rounded hover:bg-gray-700">
@@ -68,6 +62,16 @@ const sidebarOpen = ref(false)
                     v-if="$page.props.auth.can.includes('QR Code')"
                     class="block px-4 py-2 rounded hover:bg-gray-700">
                     QR code
+                </Link>
+                <Link href="/trainee/index"
+                    v-if="$page.props.auth.can.includes('Intern Request')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    Intern Request
+                </Link>
+                <Link href="/dtr/request/admin"
+                    v-if="$page.props.auth.can.includes('Intern DRT Request')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    DTR Request
                 </Link>
 
 
@@ -119,6 +123,11 @@ const sidebarOpen = ref(false)
                     v-if="$page.props.auth.can.includes('View Intern DTR')"
                     class="block px-4 py-2 rounded hover:bg-gray-700">
                     DTR Report
+                </Link>
+                <Link href="/supervisor/dtr/requests"
+                    v-if="$page.props.auth.can.includes('View Intern DTR Request')"
+                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    DTR Request
                 </Link>
                 <!-- End Supervisor sidebar-->
 
