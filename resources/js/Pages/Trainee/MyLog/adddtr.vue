@@ -14,7 +14,7 @@ const today         = new Date()
 const selectedMonth = ref(today.getMonth() + 1)
 const selectedYear  = ref(today.getFullYear())
 const saving        = ref(false)
-const savedRows     = ref([]) // track which days were just saved
+const savedRows     = ref([])
 
 const months = [
     { value: 1,  label: 'January'   },

@@ -81,8 +81,6 @@ class MyLogController extends Controller
                 ->latest('date')
                 ->get()
         );
-
-        // Pass trainee's own requests so the sidebar can show status + download link
         $myRequests = DtrDownloadRequest::where('trainee_id', $trainee->id)
             ->latest()
             ->get(['id', 'month', 'year', 'status', 'notes', 'created_at']);

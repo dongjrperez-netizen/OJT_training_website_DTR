@@ -119,7 +119,6 @@ const nextMonth = () => {
     else currentMonth.value++
 }
 
-// selected day popup
 const selectedDay = ref(null)
 const selectedDayTasks = computed(() => selectedDay.value ? getTasksOnDay(selectedDay.value) : [])
 const selectDay = (day) => {

@@ -115,7 +115,6 @@ const getCompletionStatus = (log) => {
                             </span>
                         </template>
 
-                        <!-- Action buttons per row (same as supervisor Edit/Delete) -->
                         <template #actions="{ item }">
                             <div class="flex gap-2 justify-center">
                                 <Link
