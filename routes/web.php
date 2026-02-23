@@ -59,7 +59,6 @@ Route::middleware('auth')->group(function () {
     Route::resource('privileges', PrivilegeController::class);
     Route::resource('employees', EmployeeController::class);
     Route::resource('supervisor', SupervisorDashboardController::class);
-    Route::resource('dtr', DTRController::class);
 });
 
 
@@ -75,9 +74,6 @@ Route::middleware('auth')->group(function () {
 //while kaning isa is sa supervisor kuhaon lang ang specific trainees na under sa iya
 Route::middleware('auth')->group(function () {
     Route::get('/supervisordtr', [SupervisorTraineeDtrController::class, 'index'])->name('supervisordtr.index');
-    // Route::post('/dtr', [DtrController::class, 'store'])->name('dtr.store');
-    // Route::put('/dtr/{dtr}', [DtrController::class, 'update'])->name('dtr.update');
-    // Route::delete('/dtr/{dtr}', [DtrController::class, 'destroy'])->name('dtr.destroy');
 
 });
 
