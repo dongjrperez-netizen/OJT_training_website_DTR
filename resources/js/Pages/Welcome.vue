@@ -2,157 +2,109 @@
 import { Head, Link } from '@inertiajs/vue3';
 
 defineProps({
-    canLogin: {
-        type: Boolean,
-    },
-    canRegister: {
-        type: Boolean,
-    },
-    laravelVersion: {
-        type: String,
-        required: true,
-    },
-    phpVersion: {
-        type: String,
-        required: true,
-    },
+    canLogin: Boolean,
+    canRegister: Boolean,
 });
 </script>
 
 <template>
-    <Head title="OJT DTR System" />
+    <Head title="Web Daily Time Record" />
 
-    <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
-
-        <!-- Top Navigation -->
-        <div class="flex justify-between items-center px-8 py-6">
-            <h1 class="text-2xl font-bold text-gray-800 dark:text-white">
-                OJT DTR System
-            </h1>
-
-            <div class="flex items-center gap-3">
-                <Link
-                    v-if="$page.props.auth.user"
-                    :href="route('dashboard')"
-                    class="px-5 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 transition"
+    <div class="min-h-screen bg-gray-50 flex flex-col items-center justify-between py-12 px-4">
+        
+        <div class="flex flex-col items-center">
+           <div class="bg-white px-10 py-4 rounded-full shadow-md border border-gray-50 mb-12 flex items-center justify-center">
+                <img 
+                    src="/storage/logo/rwebsolution.png" 
+                    alt="Web Solutions Corp" 
+                    class="h-12 w-auto object-contain"
                 >
-                    Dashboard
-                </Link>
+            </div>
 
-                <Link 
-                    v-if="$page.props.auth.user"
-                    href="/logout" 
-                    method="post" 
-                    as="button" 
-                    class="px-5 py-2 bg-red-600 text-white rounded-lg shadow hover:bg-red-700 transition"
-                >
-                    Logout
-                </Link>
+            <div class="text-center">
+                <div class="flex items-center justify-center gap-4 mb-4">
+                    <img 
+                        src="/storage/logo/OJT.png" 
+                        alt="OJT Logo" 
+                        class="h-20 w-auto object-contain"
+                    >
+                    <h1 class="text-4xl font-extrabold text-[#1a1a1a] tracking-tight">
+                        Web Daily Time Record
+                    </h1>
+                </div>
 
-                <template v-else>
+                <p class="text-gray-500 text-xl leading-relaxed">
+                    Efficient time tracking and attendance management system <br class="hidden md:block">
+                    designed for modern workplaces
+                </p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl mt-12">
+
+            <!-- Intern Card -->
+            <div class="bg-white p-10 rounded-3xl shadow-sm border border-gray-100 flex flex-col items-center text-center relative pt-20">
+                <div class="absolute -top-12 left-1/2 -translate-x-1/2">
+                    <img src="/storage/logo/icons8-student-94 1.png" alt="Intern Icon" class="h-24 w-auto">
+                </div>
+
+                <h2 class="text-2xl font-bold text-gray-800 mb-2 mt-4">Intern (OJT)</h2>
+                <p class="text-gray-400 text-sm leading-relaxed mb-10 px-2">
+                    Access your time records, track attendance and manage your training schedule.
+                </p>
+
+                <div class="w-full space-y-4 mt-auto">
                     <Link
                         :href="route('login')"
-                        class="px-5 py-2 bg-gray-800 text-white rounded-lg shadow hover:bg-gray-900 transition"
+                        class="w-full flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-orange-400 to-orange-600 text-white font-bold rounded-xl shadow-md hover:opacity-90 transition"
                     >
-                        Login
+                        Login <span class="text-lg">→</span>
                     </Link>
+
                     <Link
                         v-if="canRegister"
-                        :href="route('register')"
-                        class="px-5 py-2 bg-green-600 text-white rounded-lg shadow hover:bg-green-700 transition"
+                        :href="route('application.index')"
+                        class="w-full block py-3.5 bg-white text-orange-400 font-semibold rounded-xl border border-gray-100 shadow-sm hover:bg-gray-50 transition"
                     >
-                        Register
+                        Create Account +
                     </Link>
-                </template>
+                </div>
             </div>
-        </div>
 
-        <!-- Hero Section -->
-        <div class="text-center mt-16 px-6">
-            <h2 class="text-4xl font-bold text-gray-900 dark:text-white">
-                Track Your OJT Daily Time Records Effortlessly
-            </h2>
-            <p class="mt-4 text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-                Clock in/out, monitor tasks, manage trainees, and generate reports – all in one easy-to-use system.
-            </p>
+            <!-- Supervisor Card -->
+            <div class="bg-white p-10 rounded-3xl shadow-sm border border-gray-100 flex flex-col items-center text-center relative pt-20">
+                <div class="absolute -top-12 left-1/2 -translate-x-1/2">
+                    <img src="/storage/logo/icons8-manager-94 1.png" alt="Supervisor Icon" class="h-24 w-auto">
+                </div>
 
-            <div class="mt-8 flex justify-center gap-4">
-                <Link
-                    :href="route('application.index')"
-                    class="px-8 py-3 bg-indigo-600 text-white font-bold rounded-xl shadow-lg hover:bg-indigo-700 hover:scale-105 transition transform duration-200"
-                >
-                    Apply for Internship
-                </Link>
-                
-                <Link
-                    v-if="!$page.props.auth.user"
-                    :href="route('login')"
-                    class="px-8 py-3 bg-white text-gray-800 font-bold rounded-xl shadow-md border border-gray-200 hover:bg-gray-50 transition"
-                >
-                    Member Login
-                </Link>
-            </div>
-        </div>
-
-        <!-- Feature Cards -->
-        <div class="max-w-6xl mx-auto mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 px-6">
-
-            <!-- Clock In/Out -->
-            <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow hover:shadow-lg transition">
-                <h3 class="text-xl font-semibold text-gray-800 dark:text-white">
-                    Clock In / Out
-                </h3>
-                <p class="mt-3 text-gray-600 dark:text-gray-400 text-sm">
-                    Scan QR code or manually clock in/out to log your working hours accurately.
+                <h2 class="text-2xl font-bold text-gray-800 mb-2 mt-4">Supervisor</h2>
+                <p class="text-gray-400 text-sm leading-relaxed mb-10 px-2">
+                    Monitor team attendance, approve time records, and manage trainee schedules.
                 </p>
-            </div>
 
-            <!-- My Tasks -->
-            <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow hover:shadow-lg transition">
-                <h3 class="text-xl font-semibold text-gray-800 dark:text-white">
-                    My Tasks
-                </h3>
-                <p class="mt-3 text-gray-600 dark:text-gray-400 text-sm">
-                    View your assigned tasks and track progress throughout your OJT period.
-                </p>
-            </div>
+                <div class="w-full space-y-4 mt-auto">
+                    <Link
+                        :href="route('login')"
+                        class="w-full flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-orange-400 to-orange-600 text-white font-bold rounded-xl shadow-md hover:opacity-90 transition"
+                    >
+                        Login <span class="text-lg">→</span>
+                    </Link>
 
-            <!-- Trainee Management -->
-            <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow hover:shadow-lg transition">
-                <h3 class="text-xl font-semibold text-gray-800 dark:text-white">
-                    Trainee List
-                </h3>
-                <p class="mt-3 text-gray-600 dark:text-gray-400 text-sm">
-                    Supervisors can view all trainees, assign tasks, and monitor attendance.
-                </p>
-            </div>
-
-            <!-- Reports -->
-            <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow hover:shadow-lg transition">
-                <h3 class="text-xl font-semibold text-gray-800 dark:text-white">
-                    Reports & Monitoring
-                </h3>
-                <p class="mt-3 text-gray-600 dark:text-gray-400 text-sm">
-                    Generate reports on trainee attendance, task completion, and daily logs.
-                </p>
+                    <!-- Invisible placeholder to match Intern card's two-button height -->
+                    <div class="w-full py-3.5 invisible">placeholder</div>
+                </div>
             </div>
 
         </div>
 
-        <!-- Footer -->
-        <div class="mt-20 py-6 text-center text-sm text-gray-500 dark:text-gray-400">
-            Laravel v{{ laravelVersion }} (PHP v{{ phpVersion }})
+        <div class="mt-20 flex flex-col items-center gap-6">
+            <div class="w-full h-px bg-gray-200 max-w-3xl mb-4"></div>
+            <div class="flex gap-4">
+                <a href="#" class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition">f</a>
+                <a href="#" class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition">📸</a>
+                <a href="#" class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-800 text-white hover:bg-black transition text-xs font-bold">X</a>
+            </div>
         </div>
+
     </div>
 </template>
-
-<style>
-.bg-dots-darker {
-    background-image: url("data:image/svg+xml,%3Csvg width='30' height='30' viewBox='0 0 30 30' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1.22676 0C1.91374 0 2.45351 0.539773 2.45351 1.22676C2.45351 1.91374 1.91374 2.45351 1.22676 2.45351C0.539773 2.45351 0 1.91374 0 1.22676C0 0.539773 0.539773 0 1.22676 0Z' fill='rgba(0,0,0,0.07)'/%3E%3C/svg%3E");
-}
-@media (prefers-color-scheme: dark) {
-    .dark\:bg-dots-lighter {
-        background-image: url("data:image/svg+xml,%3Csvg width='30' height='30' viewBox='0 0 30 30' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1.22676 0C1.91374 0 2.45351 0.539773 2.45351 1.22676C2.45351 1.91374 1.91374 2.45351 1.22676 2.45351C0.539773 2.45351 0 1.91374 0 1.22676C0 0.539773 0.539773 0 1.22676 0Z' fill='rgba(255,255,255,0.07)'/%3E%3C/svg%3E");
-    }
-}
-</style>

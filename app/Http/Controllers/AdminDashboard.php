@@ -31,17 +31,19 @@ class AdminDashboard extends Controller
                 'priority'  => $t->priority,
                 'status'    => $t->status,
                 'deadline'  => $t->deadline,
-                'assignees' => $t->assignedTrainees->map(fn($tr) => $tr->name)->join(', ') ?: 'Unassigned',
+                'assignees' => $t->assignedTrainees?->map(fn($tr) => $tr->name)->join(', ') ?: 'Unassigned',
             ]);
 
         $startOfMonth = Carbon::now()->startOfMonth();
         $endOfMonth   = Carbon::now()->endOfMonth();
 
+        // Only include logs where trainee exists and is active
         $topTrainees = TimeLog::with('trainee')
             ->whereBetween('date', [$startOfMonth, $endOfMonth])
             ->whereNotNull('morning_in')
             ->whereNotNull('morning_out')
             ->get()
+            ->filter(fn($log) => $log->trainee !== null) // ← skip orphaned logs
             ->groupBy('trainee_id')
             ->map(function ($logs) {
                 $totalMinutes = 0;
@@ -60,7 +62,7 @@ class AdminDashboard extends Controller
                     }
                 }
                 return [
-                    'name'  => $logs->first()->trainee->name,
+                    'name'  => $logs->first()->trainee->name ?? '—',
                     'hours' => round($totalMinutes / 60, 1),
                 ];
             })
@@ -68,26 +70,30 @@ class AdminDashboard extends Controller
             ->take(5)
             ->values();
 
+        // Only include logs where trainee exists
         $dailyAttendance = TimeLog::with('trainee')
             ->whereDate('date', today())
             ->get()
+            ->filter(fn($log) => $log->trainee !== null) // ← skip orphaned logs
             ->map(fn($log) => [
-                'name'          => $log->trainee->name,
+                'name'          => $log->trainee->name ?? '—',
                 'morning_in'    => $log->morning_in,
                 'morning_out'   => $log->morning_out,
                 'afternoon_in'  => $log->afternoon_in,
                 'afternoon_out' => $log->afternoon_out,
-            ]);
+            ])
+            ->values();
 
+        // Only approved/active trainees in pending approvals
         $pendingApprovals = Trainee::where('status', 'pending')
             ->latest()
             ->limit(5)
             ->get()
             ->map(fn($t) => [
                 'id'     => $t->id,
-                'name'   => $t->name,
-                'school' => $t->school,
-                'email'  => $t->email,
+                'name'   => $t->name   ?? '—',
+                'school' => $t->school ?? '—',
+                'email'  => $t->email  ?? '—',
             ]);
 
         return Inertia::render('Dashboard', [
@@ -98,12 +104,12 @@ class AdminDashboard extends Controller
             'pendingTasks'      => $pendingTasks,
             'topTrainees'       => $topTrainees,
             'dailyAttendance'   => $dailyAttendance,
+            'pendingApprovals'  => $pendingApprovals,
             'stats' => [
                 ['name' => 'Interns Present Today', 'value' => "{$presentToday} / {$totalInterns}", 'icon' => 'Users'],
                 ['name' => 'Active QR Session',     'value' => $activeSession ? 'Yes' : 'No',       'icon' => 'CheckCircle'],
                 ['name' => 'Pending Task Reviews',  'value' => $pendingTasksCount,                  'icon' => 'Alert'],
             ],
-            'pendingApprovals' => $pendingApprovals,
         ]);
     }
 }

@@ -18,7 +18,7 @@ const sidebarOpen = ref(false)
     <!-- SIDEBAR -->
     <aside
         :class="[
-            'fixed lg:static inset-y-0 left-0 z-50 w-64 bg-gray-900 text-white flex flex-col transition-transform duration-300',
+            'fixed lg:static inset-y-0 left-0 z-50 w-64 bg-orange-900 text-white flex flex-col transition-transform duration-300',
             sidebarOpen ? 'translate-x-0' : '-translate-x-full',
             'lg:translate-x-0'
         ]"
@@ -27,9 +27,9 @@ const sidebarOpen = ref(false)
             <!-- Logo -->
             <div class="p-6 border-b border-gray-700 flex items-center justify-center">
                 <img 
-                    src="/storage/logo/DTR logo.png" 
+                    src="/storage/logo/rwebsolution.png" 
                     alt="DTR Logo" 
-                    class="h-16 w-16 object-cover rounded-full"
+                    class="w-auto h-auto max-h-16 object-contain"
                 />
             </div>
 
@@ -39,38 +39,38 @@ const sidebarOpen = ref(false)
                 <!-- Admmin Sidebar -->
                 <Link href="/dashboard"
                     v-if="$page.props.auth.can.includes('Admin Dashboard')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    class="block px-4 py-2 rounded hover:bg-orange-700">
                     Dashboard
                 </Link>
                 <Link href="/employees"
                     v-if="$page.props.auth.can.includes('User Management')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    class="block px-4 py-2 rounded hover:bg-orange-700">
                     User Management
                 </Link>
                 <Link href="/task/index/admin"
                     v-if="$page.props.auth.can.includes('Intern Tasks')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    class="block px-4 py-2 rounded hover:bg-orange-700">
                     Task
                 </Link>
 
                 <Link href="/dtr"
                     v-if="$page.props.auth.can.includes('Intern Date Time Records')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    class="block px-4 py-2 rounded hover:bg-orange-700">
                     DTR Report
                 </Link>
                 <Link href="/qr"
                     v-if="$page.props.auth.can.includes('QR Code')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    class="block px-4 py-2 rounded hover:bg-orange-700">
                     QR code
                 </Link>
                 <Link href="/trainee/index"
                     v-if="$page.props.auth.can.includes('Intern Request')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    class="block px-4 py-2 rounded hover:bg-orange-700">
                     Intern Request
                 </Link>
                 <Link href="/dtr/request/admin"
                     v-if="$page.props.auth.can.includes('Intern DRT Request')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    class="block px-4 py-2 rounded hover:bg-orange-700">
                     DTR Request
                 </Link>
 
@@ -86,18 +86,18 @@ const sidebarOpen = ref(false)
                     </div>
                     <Link href="/roles"
                         v-if="$page.props.auth.can.includes('Roles')"
-                        class="block px-8 py-2 rounded hover:bg-gray-700">
+                        class="block px-8 py-2 rounded hover:bg-orange-700">
                         Roles
                     </Link>
 
                     <Link href="/privileges"
                         v-if="$page.props.auth.can.includes('Privileges')"
-                        class="block px-8 py-2 rounded hover:bg-gray-700">
+                        class="block px-8 py-2 rounded hover:bg-orange-700">
                         Privileges
                     </Link>
                     <Link href="/settings/admin"
                         v-if="$page.props.auth.can.includes('Settings')"
-                        class="block px-8 py-2 rounded hover:bg-gray-700">
+                        class="block px-8 py-2 rounded hover:bg-orange-700">
                         Setting
                     </Link>
                 </div>
@@ -106,27 +106,27 @@ const sidebarOpen = ref(false)
                 <!-- Supervisor Sidebar -->
                 <Link href="/supervisor"
                     v-if="$page.props.auth.can.includes('Supervisor Dashboard')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    class="block px-4 py-2 rounded hover:bg-orange-700">
                     Dashboard
                 </Link>
                 <Link href="/supervisor/trainee/index"
                     v-if="$page.props.auth.can.includes('View Interns')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    class="block px-4 py-2 rounded hover:bg-orange-700">
                     Intern
                 </Link>
                 <Link href="/task/index"
                     v-if="$page.props.auth.can.includes('View Intern Tasks')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    class="block px-4 py-2 rounded hover:bg-orange-700">
                     Task
                 </Link>
                 <Link href="/supervisordtr"
                     v-if="$page.props.auth.can.includes('View Intern DTR')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    class="block px-4 py-2 rounded hover:bg-orange-700">
                     DTR Report
                 </Link>
                 <Link href="/supervisor/dtr/requests"
                     v-if="$page.props.auth.can.includes('View Intern DTR Request')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    class="block px-4 py-2 rounded hover:bg-orange-700">
                     DTR Request
                 </Link>
                 <!-- End Supervisor sidebar-->
@@ -135,30 +135,30 @@ const sidebarOpen = ref(false)
                 <!-- Trainees sidebar -->
                  <Link href="/traineedashboard"
                     v-if="$page.props.auth.can.includes('Trainee Dashboard')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    class="block px-4 py-2 rounded hover:bg-orange-700">
                     Dashboard
                 </Link
                 >
                 <Link href="/mytask"
                     v-if="$page.props.auth.can.includes('View Tasks')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    class="block px-4 py-2 rounded hover:bg-orange-700">
                     Task
                 </Link>
                 
                 <Link href="/mylog"
                     v-if="$page.props.auth.can.includes('View Logs')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    class="block px-4 py-2 rounded hover:bg-orange-700">
                     My Log
                 </Link>
 
                 <Link href="/scanner"
                     v-if="$page.props.auth.can.includes('Scan QR')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    class="block px-4 py-2 rounded hover:bg-orange-700">
                     Scanner
                 </Link>
                 <Link href="/settings"
                     v-if="$page.props.auth.can.includes('View Settings')"
-                    class="block px-4 py-2 rounded hover:bg-gray-700">
+                    class="block px-4 py-2 rounded hover:bg-orange-700">
                     Settings
                 </Link>
                 
@@ -173,7 +173,7 @@ const sidebarOpen = ref(false)
                         href="/logout" 
                         method="post" 
                         as="button" 
-                        class="block w-full text-left px-4 py-2 rounded text-red-400 hover:bg-gray-800 hover:text-red-300 transition"
+                        class="block w-full text-left px-4 py-2 rounded text-red-400 hover:bg-orange-800 hover:text-red-300 transition"
                     >
                         Logout
                     </Link>
