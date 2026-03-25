@@ -12,7 +12,6 @@ class UserSeeder extends Seeder
     {
         DB::table('users')->insert([
             [
-                'id'                => 1,
                 'name'              => 'Administrator',
                 'email'             => 'admin@example.com',
                 'password'          => Hash::make('password'),
@@ -22,7 +21,6 @@ class UserSeeder extends Seeder
                 'updated_at'        => now(),
             ],
             [
-                'id'                => 2,
                 'name'              => 'Supervisor',
                 'email'             => 'supervisor@example.com',
                 'password'          => Hash::make('password'),
