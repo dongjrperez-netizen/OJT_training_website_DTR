@@ -1,7 +1,6 @@
 <!-- index -->
 
 <script setup>
-import { ref } from 'vue'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 import { Head, Link, router } from '@inertiajs/vue3' 
 import Table from '@/Components/Table.vue'
@@ -11,11 +10,12 @@ const props = defineProps({
 })
 
 const columns = [
-    { key: 'name', label: 'Name' },
-    { key: 'email', label: 'Email' },
-    { key: 'school', label: 'School' },
-    { key: 'address', label: 'Address' },
-    { key: 'status', label: 'Status' },
+    { key: 'name',       label: 'Name'       },
+    { key: 'email',      label: 'Email'      },
+    { key: 'school',     label: 'School'     },
+    { key: 'department', label: 'Department' },
+    { key: 'address',    label: 'Address'    },
+    { key: 'status',     label: 'Status'     },
 ]
 
 const deleteTrainee = (id) => {
@@ -49,6 +49,10 @@ const getStatusClass = (status) => {
                         :items="props.trainees" 
                         :show-search="true"
                     >
+
+                        <template #cell-department="{ item }">
+                            <span class="text-sm text-gray-700">{{ item.department ?? '—' }}</span>
+                        </template>
                         <template #cell-status="{ item }">
                             <span :class="getStatusClass(item.status)" class="px-2 py-1 rounded-full text-xs font-medium capitalize">
                                 {{ item.status }}

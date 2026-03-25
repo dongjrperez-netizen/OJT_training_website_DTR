@@ -15,7 +15,7 @@ defineProps({
         <div class="flex flex-col items-center">
            <div class="bg-white px-10 py-4 rounded-full shadow-md border border-gray-50 mb-12 flex items-center justify-center">
                 <img 
-                    src="/storage/logo/rwebsolution.png" 
+                    src="/images/logo/rwebsolution.png"
                     alt="Web Solutions Corp" 
                     class="h-12 w-auto object-contain"
                 >
@@ -24,7 +24,7 @@ defineProps({
             <div class="text-center">
                 <div class="flex items-center justify-center gap-4 mb-4">
                     <img 
-                        src="/storage/logo/OJT.png" 
+                        src="/images/logo/OJT.png"  
                         alt="OJT Logo" 
                         class="h-20 w-auto object-contain"
                     >
@@ -45,7 +45,7 @@ defineProps({
             <!-- Intern Card -->
             <div class="bg-white p-10 rounded-3xl shadow-sm border border-gray-100 flex flex-col items-center text-center relative pt-20">
                 <div class="absolute -top-12 left-1/2 -translate-x-1/2">
-                    <img src="/storage/logo/icons8-student-94 1.png" alt="Intern Icon" class="h-24 w-auto">
+                    <img src="/images/logo/icons8-student-94 1.png" alt="Intern Icon" class="h-24 w-auto">
                 </div>
 
                 <h2 class="text-2xl font-bold text-gray-800 mb-2 mt-4">Intern (OJT)</h2>
@@ -74,7 +74,7 @@ defineProps({
             <!-- Supervisor Card -->
             <div class="bg-white p-10 rounded-3xl shadow-sm border border-gray-100 flex flex-col items-center text-center relative pt-20">
                 <div class="absolute -top-12 left-1/2 -translate-x-1/2">
-                    <img src="/storage/logo/icons8-manager-94 1.png" alt="Supervisor Icon" class="h-24 w-auto">
+                    <img src="/images/logo/icons8-manager-94 1.png" alt="Supervisor Icon" class="h-24 w-auto">
                 </div>
 
                 <h2 class="text-2xl font-bold text-gray-800 mb-2 mt-4">Supervisor</h2>

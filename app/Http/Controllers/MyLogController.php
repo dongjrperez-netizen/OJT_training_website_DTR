@@ -6,13 +6,12 @@ use App\Models\TimeLog;
 use App\Models\QrSession;
 use App\Models\DtrDownloadRequest;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Carbon\Carbon;
 
 class MyLogController extends Controller
 {
-    private function mapLogs($rawLogs): Collection
+    private function mapLogs($rawLogs): array
     {
         return $rawLogs->map(fn($log) => [
             'id'            => $log->id,
@@ -31,7 +30,7 @@ class MyLogController extends Controller
                     ) / 60, 1
                 )
                 : null,
-        ]);
+        ])->values()->toArray();
     }
 
     public function index()
@@ -48,26 +47,7 @@ class MyLogController extends Controller
         return Inertia::render('Trainee/MyLog/index', [
             'dtrLogs'    => $logs,
             'trainees'   => \App\Models\Trainee::all(['id', 'name']),
-            'totalHours' => round($logs->sum(fn($l) => $l['hours'] ?? 0), 1),
-        ]);
-    }
-
-    public function addDtr()
-    {
-        $trainee = auth('trainee')->user();
-
-        $logs = $this->mapLogs(
-            TimeLog::where('trainee_id', $trainee->id)
-                ->with('trainee')
-                ->latest('date')
-                ->get()
-        );
-
-        return Inertia::render('Trainee/MyLog/adddtr', [
-            'dtrLogs'     => $logs,
-            'totalHours'  => round($logs->sum(fn($l) => $l['hours'] ?? 0), 1),
-            'traineeName' => $trainee->name,
-            'traineeId'   => $trainee->id,
+            'totalHours' => round(array_sum(array_column($logs, 'hours')), 1),
         ]);
     }
 
@@ -81,57 +61,16 @@ class MyLogController extends Controller
                 ->latest('date')
                 ->get()
         );
+
         $myRequests = DtrDownloadRequest::where('trainee_id', $trainee->id)
             ->latest()
             ->get(['id', 'month', 'year', 'status', 'notes', 'created_at']);
 
         return Inertia::render('Trainee/MyLog/DTRshow', [
             'dtrLogs'     => $logs,
-            'totalHours'  => round($logs->sum(fn($l) => $l['hours'] ?? 0), 1),
+            'totalHours'  => round(array_sum(array_column($logs, 'hours')), 1),
             'traineeName' => $trainee->name,
             'myRequests'  => $myRequests,
         ]);
-    }
-
-    public function storeBulk(Request $request)
-    {
-        $request->validate([
-            'trainee_id'              => 'required|exists:trainees,id',
-            'month'                   => 'required|integer|min:1|max:12',
-            'year'                    => 'required|integer|min:2020|max:2100',
-            'entries'                 => 'required|array|min:1',
-            'entries.*.day'           => 'required|integer|min:1|max:31',
-            'entries.*.morning_in'    => 'nullable|date_format:H:i',
-            'entries.*.morning_out'   => 'nullable|date_format:H:i',
-            'entries.*.afternoon_in'  => 'nullable|date_format:H:i',
-            'entries.*.afternoon_out' => 'nullable|date_format:H:i',
-        ]);
-
-        $qrSessionId = $this->getDefaultQrSession();
-
-        foreach ($request->entries as $entry) {
-            $date = Carbon::createFromDate($request->year, $request->month, $entry['day'])->toDateString();
-
-            TimeLog::updateOrCreate(
-                ['trainee_id' => $request->trainee_id, 'date' => $date],
-                [
-                    'qr_session_id' => $qrSessionId,
-                    'morning_in'    => $entry['morning_in']    ?? null,
-                    'morning_out'   => $entry['morning_out']   ?? null,
-                    'afternoon_in'  => $entry['afternoon_in']  ?? null,
-                    'afternoon_out' => $entry['afternoon_out'] ?? null,
-                ]
-            );
-        }
-
-        return back()->with('success', 'DTR entries saved successfully.');
-    }
-
-    private function getDefaultQrSession(): int
-    {
-        $session = QrSession::where('is_active', true)->latest()->first()
-            ?? QrSession::latest()->first();
-
-        return $session?->id ?? 1;
     }
 }

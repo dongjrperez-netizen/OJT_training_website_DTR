@@ -11,7 +11,6 @@ const props = defineProps({
 })
 
 const columns = [
-    { key: 'student_name',  label: 'Intern Name' },
     { key: 'date',          label: 'Date'        },
     { key: 'morning_in',    label: 'AM In'       },
     { key: 'morning_out',   label: 'AM Out'      },
@@ -50,7 +49,7 @@ const getCompletionStatus = (log) => {
 
     <AuthenticatedLayout>
         <template #header>
-            <h2 class="font-semibold text-xl text-black leading-tight">Daily Time Record (DTR)</h2>
+            <h2 class="font-semibold text-xl text-black leading-tight">DTR</h2>
         </template>
 
         <div class="py-6">
@@ -77,7 +76,7 @@ const getCompletionStatus = (log) => {
                                     </svg>
                                     View DTR
                                 </Link>
-                                <Link
+                                <!-- <Link
                                     :href="route('mylog.adddtr')"
                                     class="px-4 py-2 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 inline-flex items-center gap-1"
                                 >
@@ -85,7 +84,7 @@ const getCompletionStatus = (log) => {
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                                     </svg>
                                     Add DTR
-                                </Link>
+                                </Link> -->
                             </div>
                         </template>
 
@@ -115,7 +114,7 @@ const getCompletionStatus = (log) => {
                             </span>
                         </template>
 
-                        <template #actions="{ item }">
+                        <!-- <template #actions="{ item }">
                             <div class="flex gap-2 justify-center">
                                 <Link
                                     :href="route('mylog.adddtr')"
@@ -124,7 +123,7 @@ const getCompletionStatus = (log) => {
                                     Edit
                                 </Link>
                             </div>
-                        </template>
+                        </template> -->
 
                     </Table>
                 </div>

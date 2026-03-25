@@ -11,10 +11,20 @@ class TraineeController extends Controller
 {
    public function index()
     {
-        $trainees = Trainee::with('documents')->orderBy('created_at', 'desc')->get();
+        $trainees = Trainee::with('assignment.supervisor.department')
+            ->get()
+            ->map(fn($t) => [
+                'id'         => $t->id,
+                'name'       => $t->name,
+                'email'      => $t->email,
+                'school'     => $t->school,
+                'address'    => $t->address,
+                'status'     => $t->status,
+                'department' => $t->assignment?->supervisor?->department?->name ?? '—',
+            ]);
 
         return Inertia::render('InternRequest/index', [
-            'trainees' => $trainees
+            'trainees' => $trainees,
         ]);
     }
 

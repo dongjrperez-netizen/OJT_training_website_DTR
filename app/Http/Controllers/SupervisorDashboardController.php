@@ -57,7 +57,7 @@ class SupervisorDashboardController extends Controller
                 'assignees' => $t->assignedTrainees->map(fn($tr) => $tr->name)->join(', ') ?: 'Unassigned',
             ]);
 
-        return Inertia::render('Supervisor', [
+        return Inertia::render('Supervisor/SupervisorDashboard', [
             'teamStats' => [
                 [
                     'name'  => 'Team Present Today',

@@ -5,12 +5,11 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\EmployeeController;
-use App\Http\Controllers\TaskController;
+
 use App\Http\Controllers\RolesController;
 use App\Http\Controllers\PrivilegeController;
 use App\Http\Controllers\SupervisorDashboardController;
 use App\Http\Controllers\SupervisorTraineeController;
-use App\Http\Controllers\SupervisorTraineeDtrController;
 use App\Http\Controllers\TraineeController;
 use App\Http\Controllers\TraineesDashboardController;
 use App\Http\Controllers\DTRController;
@@ -25,6 +24,11 @@ use App\Http\Controllers\AdminSettingController;
 use App\Http\Controllers\AdminDashboard;
 use App\Http\Controllers\DtrDownloadRequestController;
 use Illuminate\Http\Request;
+
+use App\Http\Controllers\Admin\AdminTaskController;
+
+use App\Http\Controllers\Supervisor\SupervisorTraineeDtrController;
+use App\Http\Controllers\Supervisor\SupervisorTaskController;
 
 /*
 |--------------------------------------------------------------------------
@@ -46,6 +50,13 @@ Route::get('/', function () {
     ]);
 })->name('welcome');
 
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
 Route::middleware(['auth'])->group(function (){
     Route::get('/dashboard', [AdminDashboard::class, 'index'])->name('dashboard');
 
@@ -61,47 +72,48 @@ Route::middleware('auth')->group(function () {
     Route::resource('supervisor', SupervisorDashboardController::class);
 });
 
-
-//sa admin ni nga DRT tanan trainees dtr e fectch ani
+//Supervisor Routes
 Route::middleware('auth')->group(function () {
+    Route::get('/supervisordtr', [SupervisorTraineeDtrController::class, 'index'])->name('supervisordtr.index');
+    Route::get('/intern/adddtr', [SupervisorTraineeDtrController::class, 'addDtr'])->name('intern.adddtr');
+    Route::post('/supervisor/dtr/bulk',     [SupervisorTraineeDtrController::class, 'storeBulk'])->name('supervisordtr.store-bulk');
+
+
+    Route::get('/task/index',        [SupervisorTaskController::class, 'index'])->name('task.index');
+    Route::get('/task/create',       [SupervisorTaskController::class, 'create'])->name('task.create'); 
+    Route::post('/task/store',       [SupervisorTaskController::class, 'store'])->name('task.store');
+    Route::get('/task/{task}',       [SupervisorTaskController::class, 'show'])->name('task.show');
+    Route::get('/task/{task}/edit',  [SupervisorTaskController::class, 'edit'])->name('task.edit');     
+    Route::put('/tasks/{task}/update',   [SupervisorTaskController::class, 'update'])->name('task.update');
+    Route::delete('/task/{task}',    [SupervisorTaskController::class, 'destroy'])->name('task.destroy');
+
+    Route::get('/supervisor/trainee/index', [SupervisorTraineeController::class, 'index'])->name('supervisortrainee.index');
+
+});
+
+
+// Admin Routes
+Route::middleware(['auth'])->group(function () {
+    Route::get('/task/index/admin',        [AdminTaskController::class, 'index'])->name('task.index-admin');
+    Route::get('/admin/tasks/{id}', [AdminTaskController::class, 'show'])->name('admin.tasks.show');
+
+
+    // Trainee DTR
     Route::get('/dtr', [DtrController::class, 'index'])->name('dtr.index');
     Route::post('/dtr', [DtrController::class, 'store'])->name('dtr.store');
     Route::put('/dtr/{dtr}', [DtrController::class, 'update'])->name('dtr.update');
     Route::delete('/dtr/{dtr}', [DtrController::class, 'destroy'])->name('dtr.destroy');
 
-});
 
-//while kaning isa is sa supervisor kuhaon lang ang specific trainees na under sa iya
-Route::middleware('auth')->group(function () {
-    Route::get('/supervisordtr', [SupervisorTraineeDtrController::class, 'index'])->name('supervisordtr.index');
-
-});
-
-
-Route::middleware(['auth'])->group(function () {
-    Route::get('/task/index',        [TaskController::class, 'index'])->name('task.index');
-    Route::get('/task/create',       [TaskController::class, 'create'])->name('task.create'); 
-    Route::post('/task/store',       [TaskController::class, 'store'])->name('task.store');
-    Route::get('/task/{task}/edit',  [TaskController::class, 'edit'])->name('task.edit');     
-    Route::put('/task/{task}',       [TaskController::class, 'update'])->name('task.update');
-    Route::delete('/task/{task}',    [TaskController::class, 'destroy'])->name('task.destroy');
-
-    //route para sa admin para makita ang tanan task
-    Route::get('/task/index/admin',        [TaskController::class, 'adminindex'])->name('task.index-admin');
-});
-
-
-//settings ni para sa admin 
-Route::middleware('auth')->group(function() {
+    //Settings
     Route::get('/settings/admin', [AdminSettingController::class, 'index'])->name('settingsadmin.index');
     Route::post('/settings/admin/store', [AdminSettingController::class, 'store'])->name('settingsadmin.store');
     Route::post('/settings/office-location', [AdminSettingController::class, 'storeOfficeLocation'])->name('settings.office-location.store');
     Route::get('/api/search-location', [AdminSettingController::class, 'searchLocation'])
     ->name('api.search-location');
-});
 
-//dtr request for  admin side,
-Route::middleware('auth')->group(function () {
+
+    //DTR Request
     Route::get('dtr/request/admin',[DtrDownloadRequestController::class, 'DtrRequestAdmin'])->name('adminsidedtrrequest.dtrrequestadmin');
     Route::get('/supervisor/dtr/requests', [DtrDownloadRequestController::class, 'DtrRequestSupervisor'])->name('supervisor.dtr.request.index');
     Route::patch('/dtr/requests/{dtrDownloadRequest}/approve', [DtrDownloadRequestController::class, 'approve'])->name('dtr.request.approve');
@@ -110,6 +122,9 @@ Route::middleware('auth')->group(function () {
 
 
 
+
+
+// Trainee Routes
 Route::middleware('auth')->group(function () {
       Route::get('/trainee/index', [TraineeController::class, 'index'])->name('trainee.index');
       Route::get('/trainee/task', [TraineeController::class, 'task'])->name('trainee.task');
@@ -118,22 +133,6 @@ Route::middleware('auth')->group(function () {
       Route::post('/trainee/create-account', [TraineeController::class, 'createAccount'])->name('trainee.create-account');
 });
 
-Route::middleware('auth')->group(function () {
-      Route::get('/supervisor/trainee/index', [SupervisorTraineeController::class, 'index'])->name('supervisortrainee.index');
-    
-});
-
-
-//intern registration
-Route::get('/application', [ApplicationController::class, 'index'])->name('application.index');
-Route::post('/application/store', [ApplicationController::class, 'store'])->name('application.store');
-
-
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
 
 Route::middleware('auth')->group(function () {
     Route::get('/qr', [QrSessionController::class, 'index'])->name('qr.index');
@@ -143,14 +142,18 @@ Route::middleware('auth')->group(function () {
 
 
 
+
+//intern registration
+Route::get('/application', [ApplicationController::class, 'index'])->name('application.index');
+Route::post('/application/store', [ApplicationController::class, 'store'])->name('application.store');
+
 // intern route
 Route::middleware(['auth:trainee'])->group(function () {
     Route::resource('traineedashboard', TraineesDashboardController::class);
     Route::get('/mytask', [MyTaskController::class, 'index'])->name('mytask.index');
     Route::get('/mylog',     [MyLogController::class, 'index'])->name('mylog.index');
     Route::get('/mylog/dtr', [MyLogController::class, 'dtr'])->name('mylog.dtr');
-    Route::get('/mylog/adddtr', [MyLogController::class, 'addDtr'])->name('mylog.adddtr');
-    Route::post('/dtr/bulk',     [MyLogController::class, 'storeBulk'])->name('dtr.store-bulk');
+   
 
     Route::post('/dtr-requests', [DtrDownloadRequestController::class, 'store'])->name('dtr-requests.store');
     Route::get('/dtr/requests/{dtrDownloadRequest}/download', [DtrDownloadRequestController::class, 'download'])->name('dtr.request.download');
@@ -161,6 +164,9 @@ Route::middleware(['auth:trainee'])->group(function () {
     
     Route::get('/mytask/{task}', [MyTaskController::class, 'show'])->name('mytask.show');
     Route::put('/mytask/{task}/status', [MyTaskController::class, 'updateStatus'])->name('mytask.updateStatus');
+    Route::put('/mytask/{task}/link', [MyTaskController::class, 'updateLink'])->name('mytask.updateLink');
+    Route::post('/mytask/{task}/upload', [MyTaskController::class, 'uploadOutput'])->name('mytask.uploadOutput');
+    Route::delete('/mytask/output/{image}', [MyTaskController::class, 'deleteOutput'])->name('mytask.deleteOutput');
 
 });
 

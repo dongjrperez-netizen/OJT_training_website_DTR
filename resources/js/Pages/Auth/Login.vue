@@ -160,7 +160,7 @@ const submit = () => {
                     <div class="bg-white rounded-full px-10 py-4 flex items-center justify-center shadow-lg z-10 mb-auto 
                     w-[400px] h-[100px] border border-gray-50"> 
             <img 
-                src="/storage/logo/rwebsolution.png" 
+               src="/images/logo/rwebsolution.png"
                 alt="Logo" 
                 class="h-full w-full object-contain" 
             /> 

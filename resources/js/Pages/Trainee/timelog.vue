@@ -122,7 +122,7 @@ onUnmounted(() => stopScanner())
 
     <AuthenticatedLayout>
         <template #header>
-            <h2 class="font-semibold text-xl text-black leading-tight">QR Scanner</h2>
+            <h2 class="font-semibold text-xl text-black leading-tight">Scanner</h2>
         </template>
 
         <div class="py-6 bg-gray-50 min-h-screen flex items-start justify-center">

@@ -62,7 +62,7 @@ const filteredItems = computed(() => {
 
         <div class="overflow-hidden bg-white shadow-md rounded-lg border border-gray-200">
             <table class="min-w-full text-sm text-left text-gray-700 border-collapse">
-                <thead class="bg-orange-900 text-white text-xs uppercase tracking-wider">
+                <thead class="bg-orange-500 text-white text-xs uppercase tracking-wider">
                     <tr>
                         <th v-for="column in columns" :key="column.key" class="px-6 py-4 font-semibold">
                             {{ column.label }}

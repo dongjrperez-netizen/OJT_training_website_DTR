@@ -18,7 +18,9 @@ class Task extends Model
         'assign_by_user',
         'priority',
         'deadline',
-        'status'
+        'link',
+        'status',
+        'revision_note'
     ];
 
     public function trainee()
@@ -32,5 +34,9 @@ class Task extends Model
     public function assignedTrainees()
     {
         return $this->belongsToMany(Trainee::class, 'assign_task_tos', 'task_id', 'trainee_id');
+    }
+    public function images()
+    {
+        return $this->hasMany(TaskImage::class, 'task_id');
     }
 }
