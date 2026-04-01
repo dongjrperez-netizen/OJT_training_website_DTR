@@ -21,6 +21,7 @@ class SupervisorTaskController extends Controller
     public function index()
     {
         $task = Task::with(['assignedTrainees', 'assignedBy', 'images'])
+            ->where('assign_by_user', auth()->id())
             ->latest()
             ->get()
             ->map(fn($t) => [
@@ -29,7 +30,7 @@ class SupervisorTaskController extends Controller
                 'description'       => $t->description,
                 'assigned_trainees' => $t->assignedTrainees->map(fn($tr) => [
                     'id'   => $tr->id,
-                    'name' => $tr->name,
+                    'name' => trim("{$tr->first_name} {$tr->middle_name} {$tr->last_name}"),
                 ]),
                 'assign_by_user' => $t->assignedBy?->name ?? '—',
                 'priority'       => $t->priority,
@@ -44,7 +45,13 @@ class SupervisorTaskController extends Controller
                 ]),
             ]);
 
-        $trainees = Trainee::where('status', 'active')->get();
+        $trainees = Trainee::where('status', 'active')
+            ->whereHas('assignment', fn($q) => $q->where('user_id', auth()->id()))
+            ->get()
+            ->map(fn($t) => [
+                'id'   => $t->id,
+                'name' => trim("{$t->first_name} {$t->middle_name} {$t->last_name}"),
+            ]);
 
         return Inertia::render('Supervisor/TraineeTask/index', [
             'task'     => $task,
@@ -60,7 +67,11 @@ class SupervisorTaskController extends Controller
     {
         $trainees = Trainee::where('status', 'active')
             ->whereHas('assignment', fn($q) => $q->where('user_id', auth()->id()))
-            ->get();
+            ->get()
+            ->map(fn($t) => [
+                'id'   => $t->id,
+                'name' => trim("{$t->first_name} {$t->middle_name} {$t->last_name}"),
+            ]);
 
         return Inertia::render('Supervisor/TraineeTask/create', [
             'trainees' => $trainees,
@@ -123,7 +134,7 @@ class SupervisorTaskController extends Controller
                 'description'       => $task->description,
                 'assigned_trainees' => $task->assignedTrainees->map(fn($tr) => [
                     'id'   => $tr->id,
-                    'name' => $tr->name,
+                    'name' => trim("{$tr->first_name} {$tr->middle_name} {$tr->last_name}"),
                 ]),
                 'assign_by_user' => $task->assignedBy?->name ?? '—',
                 'priority'       => $task->priority,
@@ -161,7 +172,11 @@ class SupervisorTaskController extends Controller
 
         $trainees = Trainee::where('status', 'active')
             ->whereHas('assignment', fn($q) => $q->where('user_id', auth()->id()))
-            ->get();
+            ->get()
+            ->map(fn($t) => [
+                'id'   => $t->id,
+                'name' => trim("{$t->first_name} {$t->middle_name} {$t->last_name}"),
+            ]);
 
         return Inertia::render('Supervisor/TraineeTask/edit', [
             'task' => [
@@ -170,7 +185,7 @@ class SupervisorTaskController extends Controller
                 'description'       => $task->description,
                 'assigned_trainees' => $task->assignedTrainees->map(fn($t) => [
                     'id'   => $t->id,
-                    'name' => $t->name,
+                    'name' => trim("{$t->first_name} {$t->middle_name} {$t->last_name}"),
                 ]),
                 'priority' => $task->priority,
                 'deadline' => $task->deadline,

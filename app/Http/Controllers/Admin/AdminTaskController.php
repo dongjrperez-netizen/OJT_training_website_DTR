@@ -19,7 +19,7 @@ class AdminTaskController extends Controller
             'description'     => $t->description,
             'assigned_trainees' => $t->assignedTrainees->map(fn($tr) => [
                 'id'   => $tr->id,
-                'name' => $tr->name,
+                'name' => trim("{$tr->first_name} {$tr->middle_name} {$tr->last_name}"),
             ]),
             'assign_by_user'  => $t->assignedBy?->name ?? '—',
             'priority'        => $t->priority,
@@ -27,7 +27,12 @@ class AdminTaskController extends Controller
             'status'          => $t->status,
         ]);
 
-        $trainees = Trainee::where('status', 'active')->get();
+        $trainees = Trainee::where('status', 'active')
+            ->get()
+            ->map(fn($t) => [
+                'id'   => $t->id,
+                'name' => trim("{$t->first_name} {$t->middle_name} {$t->last_name}"),
+            ]);
 
         return Inertia::render('Admin/TraineeTask/index', [
             'task'     => $task,
@@ -44,7 +49,7 @@ class AdminTaskController extends Controller
             'description'        => $task->description,
             'assigned_trainees'  => $task->assignedTrainees->map(fn($tr) => [
                 'id'   => $tr->id,
-                'name' => $tr->name,
+                'name' => trim("{$tr->first_name} {$tr->middle_name} {$tr->last_name}"),
             ]),
             'assign_by_user'     => $task->assignedBy?->name ?? '—',
             'priority'           => $task->priority,

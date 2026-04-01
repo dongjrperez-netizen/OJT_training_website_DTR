@@ -14,10 +14,17 @@ class Trainee extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $fillable = [
-        'name', 
+        'dept_id',
+        'position',
+        'first_name',
+        'last_name',
+        'middle_name',
         'email', 
         'password', 
-        'school', 
+        'school',
+        'school_id',
+        'course',
+        'ojt_hours',
         'gender', 
         'address', 
         'phonenumber', 
@@ -57,5 +64,10 @@ class Trainee extends Authenticatable
     public function assignment()
     {
         return $this->hasOne(TraineesAssignment::class, 'trainee_id');
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class, 'dept_id');
     }
 }

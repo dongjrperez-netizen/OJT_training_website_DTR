@@ -1,302 +1,434 @@
 <script setup>
-import { useForm, Head, Link } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import GuestLayout from '@/Layouts/GuestLayout.vue';
+import InputError from '@/Components/InputError.vue';
 
-const showPassword = ref(false);
-const showConfirmPassword = ref(false);
+const props = defineProps({
+    departments: {
+        type: Array,
+        default: () => [],
+    },
+    schools: {
+        type: Array,
+        default: () => [
+            'STI',
+            'Ateneo de Davao University',
+            'University of the Philippines Mindanao',
+            'Holy Cross of Davao College',
+            'Davao del Norte State College',
+            'Other',
+        ],
+    },
+});
+
+const currentStep = ref(1);
+const totalSteps = 4;
+
+const steps = [
+    { number: 1, title: 'Department',    desc: 'Select the department you want to apply to.' },
+    { number: 2, title: 'Personal Information',   desc: 'Provide your basic personal details to get started.' },
+    { number: 3, title: 'Academic Information',   desc: 'Enter your school, course, and academic background.' },
+    { number: 4, title: 'Contact Information',    desc: 'Add your active contact details so we can reach you easily.' },
+];
 
 const form = useForm({
-    name: '',
+    // Step 1
+    dept_id: '',
+    // Step 2
+    first_name: '',
+    last_name: '',
+    middle_name: '',
+    phone: '',
+    gender: '',
+    // Step 3
+    school: '',
+    school_id: '',
+    course: '',
+    ojt_hours: '',
+    // Step 4
+    address: '',
     email: '',
     password: '',
     password_confirmation: '',
-    school: '',
-    gender: '',
-    address: '',
-    phonenumber: '',
-    // Document uploads
-    resume: null,
-    consent_form: null,
-    endorsement_letter: null,
 });
 
-const passwordStrength = computed(() => {
-    const p = form.password;
-    if (!p) return { score: 0, label: '', color: '' };
-    let score = 0;
-    if (p.length >= 8) score++;
-    if (/[A-Z]/.test(p)) score++;
-    if (/[0-9]/.test(p)) score++;
-    if (/[^A-Za-z0-9]/.test(p)) score++;
-    const levels = [
-        { score: 1, label: 'Weak', color: '#ef4444' },
-        { score: 2, label: 'Fair', color: '#f97316' },
-        { score: 3, label: 'Good', color: '#fbbf24' },
-        { score: 4, label: 'Strong', color: '#22c55e' },
-    ];
-    return levels.find(l => l.score === score) || { score: 0, label: '', color: '' };
+const stepErrors = computed(() => {
+    switch (currentStep.value) {
+        case 1: return [form.errors.dept_id];
+        case 2: return [form.errors.first_name, form.errors.last_name, form.errors.phone, form.errors.gender];
+        case 3: return [form.errors.school, form.errors.school_id, form.errors.course, form.errors.ojt_hours];
+        case 4: return [form.errors.address, form.errors.email, form.errors.password, form.errors.password_confirmation];
+        default: return [];
+    }
 });
 
-const passwordsMatch = computed(() => {
-    return form.password_confirmation && form.password === form.password_confirmation;
-});
-
-const submit = () => {
+function next() {
+    if (currentStep.value < totalSteps) currentStep.value++;
+}
+function back() {
+    if (currentStep.value > 1) currentStep.value--;
+}
+function submit() {
+    console.log('Submit clicked', form.data());
     form.post(route('application.store'), {
-        forceFormData: true,
-        onSuccess: () => form.reset(),
+        onSuccess: () => console.log('Success'),
+        onError: (errors) => console.log('Errors:', errors)
     });
-};
+}
 </script>
 
 <template>
-    <Head title="Intern Registration" />
+    <Head title="Create Intern Account" />
 
-    <div class="min-h-screen bg-gray-100 flex items-center justify-center p-6 relative overflow-hidden">
-        
-        <div class="fixed inset-0 overflow-hidden pointer-events-none">
-            <div class="absolute -top-32 -left-32 w-96 h-96 bg-orange-200/40 rounded-full blur-3xl"></div>
-            <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-orange-300/30 rounded-full blur-3xl"></div>
-        </div>
+    <div class="min-h-screen flex bg-gray-50 font-sans">
 
-        <div class="relative w-full max-w-2xl">
-
-            <div class="mb-4">
-                <Link href="/login" class="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-orange-600 transition">
-                    ← Back to Login
-                </Link>
-            </div>
-
-            <div class="text-center mb-8">
-                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-400 to-orange-600 shadow-lg shadow-orange-500/30 mb-4">
-                    <svg class="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
-                    </svg>
-                </div>
-                <h1 class="text-3xl font-bold text-gray-800 tracking-tight">Intern Registration</h1>
-                <p class="text-gray-500 mt-1 text-sm">OJT Internship Program Application</p>
-            </div>
-
-            <div class="bg-white border border-gray-100 rounded-2xl shadow-xl shadow-orange-900/5 p-8">
-
-                <form @submit.prevent="submit" enctype="multipart/form-data" class="space-y-6">
-
-                    <div>
-                        <h3 class="text-xs font-bold uppercase tracking-widest text-orange-600 mb-4 border-b border-orange-100 pb-2">Personal Information</h3>
-                        <div class="space-y-4">
-
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                                <input
-                                    v-model="form.name"
-                                    type="text"
-                                    placeholder="Juan dela Cruz"
-                                    class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition"
-                                    :class="{'border-red-500 ring-1 ring-red-500': form.errors.name}"
-                                >
-                                <p v-if="form.errors.name" class="text-red-500 text-xs mt-1">{{ form.errors.name }}</p>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-                                    <input
-                                        v-model="form.email"
-                                        type="email"
-                                        placeholder="juan@email.com"
-                                        class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition"
-                                        :class="{'border-red-500 ring-1 ring-red-500': form.errors.email}"
-                                    >
-                                    <p v-if="form.errors.email" class="text-red-500 text-xs mt-1">{{ form.errors.email }}</p>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
-                                    <input
-                                        v-model="form.phonenumber"
-                                        type="text"
-                                        placeholder="09XX XXX XXXX"
-                                        class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition"
-                                        :class="{'border-red-500 ring-1 ring-red-500': form.errors.phonenumber}"
-                                    >
-                                    <p v-if="form.errors.phonenumber" class="text-red-500 text-xs mt-1">{{ form.errors.phonenumber }}</p>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">Gender</label>
-                                    <div class="flex gap-2">
-                                        <label v-for="option in ['Male', 'Female', 'Other']" :key="option"
-                                            class="flex-1 flex items-center justify-center gap-1.5 cursor-pointer rounded-xl border px-2 py-2.5 transition-all duration-200 text-sm font-medium select-none"
-                                            :class="form.gender === option
-                                                ? 'bg-orange-50 border-orange-500 text-orange-700 ring-1 ring-orange-500'
-                                                : 'bg-gray-50 border-gray-200 text-gray-500 hover:border-orange-300 hover:text-orange-600'"
-                                        >
-                                            <input type="radio" v-model="form.gender" :value="option" class="sr-only">
-                                            <span v-if="option === 'Male'">♂</span>
-                                            <span v-else-if="option === 'Female'">♀</span>
-                                            <span v-else>○</span>
-                                            {{ option }}
-                                        </label>
-                                    </div>
-                                    <p v-if="form.errors.gender" class="text-red-500 text-xs mt-1">{{ form.errors.gender }}</p>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-2">School / University</label>
-                                    <select
-                                        v-model="form.school"
-                                        class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition"
-                                        :class="{'border-red-500 ring-1 ring-red-500': form.errors.school}"
-                                    >
-                                        <option value="" disabled class="text-gray-400">Select School</option>
-                                        <option value="STI">STI</option>
-                                        <option value="Holy Cross">Holy Cross</option>
-                                        <option value="UM">UM</option>
-                                    </select>
-                                    <p v-if="form.errors.school" class="text-red-500 text-xs mt-1">{{ form.errors.school }}</p>
-                                </div>
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Home Address</label>
-                                <textarea
-                                    v-model="form.address"
-                                    rows="2"
-                                    placeholder="Street, Barangay, City, Province"
-                                    class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition resize-none"
-                                    :class="{'border-red-500 ring-1 ring-red-500': form.errors.address}"
-                                ></textarea>
-                                <p v-if="form.errors.address" class="text-red-500 text-xs mt-1">{{ form.errors.address }}</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <h3 class="text-xs font-bold uppercase tracking-widest text-orange-600 mb-4 border-b border-orange-100 pb-2">Account Security</h3>
-                        <div class="space-y-4">
-
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                                <div class="relative">
-                                    <input
-                                        v-model="form.password"
-                                        :type="showPassword ? 'text' : 'password'"
-                                        placeholder="Create a strong password"
-                                        class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 pr-12 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition"
-                                        :class="{'border-red-500 ring-1 ring-red-500': form.errors.password}"
-                                    >
-                                    <button type="button" @click="showPassword = !showPassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-orange-600 transition">
-                                        <svg v-if="!showPassword" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                        </svg>
-                                        <svg v-else class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
-                                        </svg>
-                                    </button>
-                                </div>
-
-                                <div v-if="form.password" class="mt-2">
-                                    <div class="flex gap-1 mb-1">
-                                        <div v-for="i in 4" :key="i" class="h-1 flex-1 rounded-full transition-all duration-300"
-                                            :style="{ backgroundColor: i <= passwordStrength.score ? passwordStrength.color : '#e5e7eb' }">
-                                        </div>
-                                    </div>
-                                    <p class="text-xs" :style="{ color: passwordStrength.color }">{{ passwordStrength.label }} password</p>
-                                </div>
-                                <p v-if="form.errors.password" class="text-red-500 text-xs mt-1">{{ form.errors.password }}</p>
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
-                                <div class="relative">
-                                    <input
-                                        v-model="form.password_confirmation"
-                                        :type="showConfirmPassword ? 'text' : 'password'"
-                                        placeholder="Repeat your password"
-                                        class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 pr-12 text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition"
-                                        :class="{
-                                            'border-red-500 ring-1 ring-red-500': form.errors.password_confirmation,
-                                            'border-green-500 ring-1 ring-green-500': passwordsMatch
-                                        }"
-                                    >
-                                    <button type="button" @click="showConfirmPassword = !showConfirmPassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-orange-600 transition">
-                                        <svg v-if="!showConfirmPassword" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                        </svg>
-                                        <svg v-else class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
-                                        </svg>
-                                    </button>
-                                </div>
-                                <p v-if="passwordsMatch" class="text-green-600 text-xs mt-1 flex items-center gap-1">
-                                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                    Passwords match
-                                </p>
-                                <p v-if="form.errors.password_confirmation" class="text-red-500 text-xs mt-1">{{ form.errors.password_confirmation }}</p>
-                            </div>
-
-                        </div>
-                    </div>
-
-                    <div>
-                        <h3 class="text-xs font-bold uppercase tracking-widest text-orange-600 mb-1">Required Documents</h3>
-                        <p class="text-gray-400 text-xs mb-4">PDF format only</p>
-
-                        <div class="space-y-4">
-                            <div v-for="doc in [
-                                { key: 'resume', label: 'Resume / CV', desc: 'Your latest CV' },
-                                { key: 'consent_form', label: 'Parental Consent', desc: 'Signed form' },
-                                { key: 'endorsement_letter', label: 'Endorsement Letter', desc: 'From your school' },
-                            ]" :key="doc.key">
-                                <label class="block text-sm font-medium text-gray-700 mb-1">
-                                    {{ doc.label }}
-                                    <span class="text-gray-400 font-normal ml-1">— {{ doc.desc }}</span>
-                                </label>
-                                <div class="relative flex items-center bg-gray-50 border border-gray-200 rounded-xl overflow-hidden hover:border-orange-400 transition"
-                                    :class="{'border-red-500': form.errors[doc.key]}">
-                                    <label :for="doc.key" class="flex items-center gap-3 w-full cursor-pointer px-4 py-2.5">
-                                        <svg class="w-5 h-5 text-orange-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                                        </svg>
-                                        <span class="text-gray-500 text-sm truncate">
-                                            {{ form[doc.key] ? form[doc.key].name : 'Choose PDF file...' }}
-                                        </span>
-                                    </label>
-                                    <input
-                                        :id="doc.key"
-                                        type="file"
-                                        accept=".pdf"
-                                        class="absolute inset-0 opacity-0 cursor-pointer"
-                                        @input="form[doc.key] = $event.target.files[0]"
-                                    >
-                                </div>
-                                <p v-if="form.errors[doc.key]" class="text-red-500 text-xs font-medium mt-1">{{ form.errors[doc.key] }}</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <button
-                        type="submit"
-                        :disabled="form.processing"
-                        class="w-full bg-gradient-to-r from-orange-400 to-orange-600 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold py-3 px-6 rounded-xl transition-all duration-200 shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2"
-                    >
-                        <svg v-if="form.processing" class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+        <!-- ─── LEFT SIDEBAR ─── -->
+        <aside class="hidden lg:flex flex-col w-72 xl:w-80 bg-white border-r border-gray-100 shadow-sm px-8 py-10 shrink-0">
+            <!-- Logo -->
+            <div class="mb-10">
+                <div class="flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3">
+                    <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-orange-500 shrink-0">
+                        <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18" />
                         </svg>
-                        {{ form.processing ? 'Submitting Application...' : 'Create Intern Account' }}
-                    </button>
-
-                    <p class="text-center text-gray-500 text-sm">
-                        Already have an account?
-                        <Link href="/login" class="text-orange-600 font-medium hover:underline transition">Sign in here</Link>
-                    </p>
-
-                </form>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-gray-800 uppercase tracking-widest leading-tight">Web Solutions Corp.</p>
+                        <p class="text-[10px] text-gray-400 leading-tight">Web Dev & Digital Marketing</p>
+                    </div>
+                </div>
             </div>
-        </div>
+
+            <!-- Steps -->
+            <nav class="flex flex-col gap-1 flex-1">
+                <div
+                    v-for="step in steps"
+                    :key="step.number"
+                    class="flex items-start gap-4 px-3 py-3 rounded-xl transition-colors duration-200"
+                    :class="currentStep === step.number ? 'bg-orange-50' : ''"
+                >
+                    <!-- Step circle -->
+                    <div
+                        class="flex items-center justify-center w-7 h-7 rounded-full shrink-0 text-xs font-bold border-2 mt-0.5 transition-all duration-300"
+                        :class="
+                            currentStep > step.number
+                                ? 'bg-orange-500 border-orange-500 text-white'
+                                : currentStep === step.number
+                                    ? 'bg-white border-orange-500 text-orange-600'
+                                    : 'bg-white border-gray-200 text-gray-400'
+                        "
+                    >
+                        <svg v-if="currentStep > step.number" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span v-else>{{ step.number }}</span>
+                    </div>
+                    <!-- Label -->
+                    <div>
+                        <p
+                            class="text-sm font-semibold leading-snug transition-colors duration-200"
+                            :class="currentStep === step.number ? 'text-orange-600' : currentStep > step.number ? 'text-gray-700' : 'text-gray-400'"
+                        >
+                            {{ step.title }}
+                        </p>
+                        <p
+                            class="text-xs leading-snug mt-0.5 transition-colors duration-200"
+                            :class="currentStep === step.number ? 'text-orange-400' : 'text-gray-400'"
+                        >
+                            {{ step.desc }}
+                        </p>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Bottom note -->
+            <div class="mt-8 text-xs text-gray-400 text-center">
+                Already have an account?
+                <Link :href="route('login')" class="text-orange-500 font-semibold hover:underline">Sign in</Link>
+            </div>
+        </aside>
+
+        <!-- ─── MAIN CONTENT ─── -->
+        <main class="flex-1 flex flex-col items-center justify-start px-4 py-8 sm:py-12 overflow-y-auto">
+
+            <!-- Back + Progress bar -->
+            <div class="w-full max-w-xl mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <button
+                        v-if="currentStep > 1"
+                        type="button"
+                        @click="back"
+                        class="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 font-medium transition-colors"
+                    >
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        Back
+                    </button>
+                    <div v-else class="w-16"></div>
+
+                    <!-- Step dots / progress -->
+                    <div class="flex items-center gap-1.5">
+                        <div
+                            v-for="s in totalSteps"
+                            :key="s"
+                            class="h-1.5 rounded-full transition-all duration-300"
+                            :class="[
+                                s === currentStep ? 'w-6 bg-orange-500' : s < currentStep ? 'w-4 bg-orange-300' : 'w-4 bg-gray-200'
+                            ]"
+                        ></div>
+                    </div>
+
+                    <div class="w-16 text-right text-xs text-gray-400 font-medium">{{ currentStep }}/{{ totalSteps }}</div>
+                </div>
+            </div>
+
+            <!-- Card -->
+            <div class="w-full max-w-xl">
+                <!-- Heading -->
+                <div class="text-center mb-8">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">Create Intern Account</h1>
+                    <p class="text-sm text-gray-500 mt-1">Fill in your details to get started</p>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
+
+                    <!-- ── Step label ── -->
+                    <div class="mb-6 border-b border-gray-100 pb-4">
+                        <p class="text-xs font-bold tracking-widest text-gray-800 uppercase">
+                            {{ steps[currentStep - 1].title }}
+                        </p>
+                        <div class="mt-1.5 h-0.5 w-10 bg-orange-500 rounded-full"></div>
+                    </div>
+
+                    <!-- ── STEP 1 – Department ── -->
+                    <div v-if="currentStep === 1" class="space-y-5">
+                        <p class="text-sm text-gray-500">Which department would you like to apply to?</p>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">
+                                Department <span class="text-orange-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <select
+                                    v-model="form.dept_id"
+                                    class="w-full appearance-none border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition pr-10"
+                                    required
+                                >
+                                    <option value="" disabled>Select a department</option>
+                                    <option v-for="dept in departments" :key="dept.id" :value="dept.id">{{ dept.name }}</option>
+                                </select>
+                                <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
+                            <InputError :message="form.errors.dept_id" class="mt-1.5" />
+                        </div>
+                    </div>
+
+                    <!-- ── STEP 2 – Personal Information ── -->
+                    <div v-else-if="currentStep === 2" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1.5">First Name <span class="text-orange-500">*</span></label>
+                                <input
+                                    v-model="form.first_name"
+                                    type="text"
+                                    placeholder="Enter your first name"
+                                    class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                                    required
+                                />
+                                <InputError :message="form.errors.first_name" class="mt-1.5" />
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Last Name <span class="text-orange-500">*</span></label>
+                                <input
+                                    v-model="form.last_name"
+                                    type="text"
+                                    placeholder="Enter your last name"
+                                    class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                                    required
+                                />
+                                <InputError :message="form.errors.last_name" class="mt-1.5" />
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Middle Name</label>
+                            <input
+                                v-model="form.middle_name"
+                                type="text"
+                                placeholder="Enter your middle name (optional)"
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                            />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Phone Number <span class="text-orange-500">*</span></label>
+                            <input
+                                v-model="form.phone"
+                                type="tel"
+                                placeholder="+63 XXX XXX XXXX"
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                                required
+                            />
+                            <InputError :message="form.errors.phone" class="mt-1.5" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Gender <span class="text-orange-500">*</span></label>
+                            <div class="flex gap-6 mt-1">
+                                <label class="flex items-center gap-2 cursor-pointer text-sm text-gray-700">
+                                    <input type="radio" v-model="form.gender" value="Male" class="accent-orange-500 w-4 h-4" />
+                                    Male
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer text-sm text-gray-700">
+                                    <input type="radio" v-model="form.gender" value="Female" class="accent-orange-500 w-4 h-4" />
+                                    Female
+                                </label>
+                            </div>
+                            <InputError :message="form.errors.gender" class="mt-1.5" />
+                        </div>
+                    </div>
+
+                    <!-- ── STEP 3 – Academic Information ── -->
+                    <div v-else-if="currentStep === 3" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">School <span class="text-orange-500">*</span></label>
+                            <div class="relative">
+                                <select
+                                    v-model="form.school"
+                                    class="w-full appearance-none border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition pr-10"
+                                    required
+                                >
+                                    <option value="" disabled>Enter your school/university name</option>
+                                    <option v-for="school in schools" :key="school" :value="school">{{ school }}</option>
+                                </select>
+                                <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
+                            <InputError :message="form.errors.school" class="mt-1.5" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">School ID <span class="text-orange-500">*</span></label>
+                            <input
+                                v-model="form.school_id"
+                                type="text"
+                                placeholder="Enter your school id"
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                                required
+                            />
+                            <InputError :message="form.errors.school_id" class="mt-1.5" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Course <span class="text-orange-500">*</span></label>
+                            <input
+                                v-model="form.course"
+                                type="text"
+                                placeholder="Enter your Course"
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                                required
+                            />
+                            <InputError :message="form.errors.course" class="mt-1.5" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">OJT Working Hours <span class="text-orange-500">*</span></label>
+                            <input
+                                v-model="form.ojt_hours"
+                                type="number"
+                                min="1"
+                                placeholder="Enter your working hours"
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                                required
+                            />
+                            <InputError :message="form.errors.ojt_hours" class="mt-1.5" />
+                        </div>
+                    </div>
+
+                    <!-- ── STEP 4 – Contact Information ── -->
+                    <div v-else-if="currentStep === 4" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Address <span class="text-orange-500">*</span></label>
+                            <textarea
+                                v-model="form.address"
+                                rows="3"
+                                placeholder="Enter your address"
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition resize-none"
+                                required
+                            ></textarea>
+                            <InputError :message="form.errors.address" class="mt-1.5" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Email <span class="text-orange-500">*</span></label>
+                            <input
+                                v-model="form.email"
+                                type="email"
+                                placeholder="your.email@example.com"
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                                required
+                            />
+                            <p class="mt-1 text-xs text-gray-400">We'll use this for your account login</p>
+                            <InputError :message="form.errors.email" class="mt-1.5" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Password <span class="text-orange-500">*</span></label>
+                            <input
+                                v-model="form.password"
+                                type="password"
+                                placeholder="••••••••••"
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                                required
+                            />
+                            <p class="mt-1 text-xs text-gray-400">Must be at least 8 characters long</p>
+                            <InputError :message="form.errors.password" class="mt-1.5" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Confirm Password <span class="text-orange-500">*</span></label>
+                            <input
+                                v-model="form.password_confirmation"
+                                type="password"
+                                placeholder="••••••••••••"
+                                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                                required
+                            />
+                            <InputError :message="form.errors.password_confirmation" class="mt-1.5" />
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ── Next / Submit button ── -->
+                <div class="mt-5 flex justify-end">
+                    <button
+                        v-if="currentStep < totalSteps"
+                        type="button"
+                        @click="next"
+                        class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 active:bg-orange-700 text-white font-semibold text-sm px-7 py-2.5 rounded-xl shadow shadow-orange-200 transition-all duration-200"
+                    >
+                        Next
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                    <button
+                        v-else
+                        type="button"
+                        @click="submit"
+                        :disabled="form.processing"
+                        class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 active:bg-orange-700 text-white font-semibold text-sm px-7 py-2.5 rounded-xl shadow shadow-orange-200 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                        <span v-if="form.processing">Submitting...</span>
+                        <span v-else>Submit</span>
+                        <svg v-if="!form.processing" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Mobile: already have account -->
+                <p class="mt-6 text-center text-sm text-gray-500 lg:hidden">
+                    Already have an account?
+                    <Link :href="route('login')" class="text-orange-500 font-semibold hover:underline">Sign in</Link>
+                </p>
+            </div>
+        </main>
     </div>
 </template>

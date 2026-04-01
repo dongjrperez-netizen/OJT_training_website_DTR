@@ -53,7 +53,7 @@ const sidebarOpen = ref(false)
                     Trainee Task
                 </Link>
 
-                <Link href="/dtr"
+                <Link href="/admin/dtr"
                     v-if="$page.props.auth.can.includes('Intern Date Time Records')"
                     class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
                     DTR Report
@@ -63,10 +63,10 @@ const sidebarOpen = ref(false)
                     class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
                     QR code
                 </Link>
-                <Link href="/trainee/index"
+                <Link href="/admin/trainees"
                     v-if="$page.props.auth.can.includes('Intern Request')"
                     class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
-                    Intern Request
+                    Intern
                 </Link>
                 <Link href="/dtr/request/admin"
                     v-if="$page.props.auth.can.includes('Intern DRT Request')"
@@ -122,12 +122,17 @@ const sidebarOpen = ref(false)
                 <Link href="/supervisordtr"
                     v-if="$page.props.auth.can.includes('View Intern DTR')"
                     class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
-                    DTR Report
+                    DTR Record
                 </Link>
                 <Link href="/supervisor/dtr/requests"
                     v-if="$page.props.auth.can.includes('View Intern DTR Request')"
                     class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
                     DTR Request
+                </Link>
+                <Link href="/supervisor/settings"
+                    v-if="$page.props.auth.can.includes('Supervisor Settings')"
+                    class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
+                    Settings
                 </Link>
                 <!-- End Supervisor sidebar-->
 
@@ -149,12 +154,6 @@ const sidebarOpen = ref(false)
                     v-if="$page.props.auth.can.includes('View Logs')"
                     class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
                     My Log
-                </Link>
-
-                <Link href="/scanner"
-                    v-if="$page.props.auth.can.includes('Scan QR')"
-                    class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
-                    Scanner
                 </Link>
                 <Link href="/settings"
                     v-if="$page.props.auth.can.includes('View Settings')"

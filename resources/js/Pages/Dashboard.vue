@@ -4,24 +4,23 @@ import { Head, Link } from '@inertiajs/vue3';
 import { computed, onMounted } from 'vue';
 
 const props = defineProps({
-    stats:             { type: Array,  default: () => [] },
-    activeSession:     { type: Object, default: null },
-    presentToday:      { type: Number, default: 0 },
-    totalInterns:      { type: Number, default: 0 },
-    pendingTasksCount: { type: Number, default: 0 },
-    pendingTasks:      { type: Array,  default: () => [] },
-    topTrainees:       { type: Array,  default: () => [] },
-    dailyAttendance:   { type: Array,  default: () => [] },
-    pendingApprovals:  { type: Array,  default: () => [] },
+    stats:            { type: Array,  default: () => [] },
+    activeSession:    { type: Object, default: null },
+    presentToday:     { type: Number, default: 0 },
+    totalInterns:     { type: Number, default: 0 },
+    supervisorCount:  { type: Number, default: 0 },
+    pendingTasks:     { type: Array,  default: () => [] },
+    topTrainees:      { type: Array,  default: () => [] },
+    dailyAttendance:  { type: Array,  default: () => [] },
+    pendingApprovals: { type: Array,  default: () => [] },
 })
-
 
 const displayStats = computed(() => {
     if (props.stats && props.stats.length > 0) return props.stats
     return [
         { name: 'Interns Present Today', value: `${props.presentToday} / ${props.totalInterns}` },
         { name: 'Active QR Session',     value: props.activeSession ? 'Yes' : 'No' },
-        { name: 'Pending Task Reviews',  value: props.pendingTasksCount },
+        { name: 'Supervisors',           value: props.supervisorCount },
     ]
 })
 
@@ -40,6 +39,7 @@ const getStatusClass = (status) => {
         ? 'bg-blue-100 text-blue-700'
         : 'bg-yellow-100 text-yellow-700'
 }
+
 const formatTime = (t) => {
     if (!t) return '—'
     const [h, m] = t.split(':')
@@ -64,7 +64,7 @@ const generateQr = () => {
             text: scanUrl,
             width: 140,
             height: 140,
-            colorDark: '#4f46e5',
+            colorDark: '#f97316',
             colorLight: '#ffffff',
         })
     }
@@ -97,14 +97,13 @@ onMounted(() => generateQr())
                     <div v-for="stat in displayStats" :key="stat.name"
                         class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                         <p class="text-sm font-medium text-gray-500 truncate">{{ stat.name }}</p>
-                        <p class="mt-2 text-3xl font-bold text-indigo-600">{{ stat.value }}</p>
+                        <p class="mt-2 text-3xl font-bold text-orange-500">{{ stat.value }}</p>
                     </div>
                 </div>
 
-
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-                    <!-- Daily Attendance — left, wider -->
+                    <!-- Daily Attendance -->
                     <div class="lg:col-span-7 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                         <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
                             <h3 class="text-lg font-bold text-gray-800">Daily Attendance</h3>
@@ -153,7 +152,7 @@ onMounted(() => generateQr())
                         </div>
                     </div>
 
-                    <!-- Top Trainees — right, narrower -->
+                    <!-- Top Trainees -->
                     <div class="lg:col-span-5 bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                         <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
                             <h3 class="text-lg font-bold text-gray-800">Top Trainees</h3>
@@ -164,29 +163,26 @@ onMounted(() => generateQr())
                         <div class="divide-y divide-gray-50">
                             <div v-for="(trainee, i) in topTrainees" :key="i"
                                 class="flex items-center gap-4 px-6 py-4 hover:bg-gray-50 transition">
-                                <!-- Rank -->
                                 <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-black text-sm"
                                     :class="{
                                         'bg-yellow-100 text-yellow-600': i === 0,
                                         'bg-gray-100 text-gray-500':     i === 1,
                                         'bg-orange-100 text-orange-500': i === 2,
-                                        'bg-indigo-50 text-indigo-400':  i >= 3,
+                                        'bg-orange-50 text-orange-400':  i >= 3,
                                     }">
                                     {{ i + 1 }}
                                 </div>
-                                <!-- Name + bar -->
                                 <div class="flex-1 min-w-0">
                                     <p class="text-sm font-semibold text-gray-800 truncate">{{ trainee.name }}</p>
                                     <div class="w-full bg-gray-100 rounded-full h-1.5 mt-1.5">
-                                        <div class="h-1.5 rounded-full bg-indigo-500 transition-all"
+                                        <div class="h-1.5 rounded-full bg-orange-500 transition-all"
                                             :style="{ width: topTrainees[0]?.hours > 0
                                                 ? (trainee.hours / topTrainees[0].hours * 100) + '%'
                                                 : '0%' }">
                                         </div>
                                     </div>
                                 </div>
-                                <!-- Hours -->
-                                <span class="text-sm font-black text-indigo-600 flex-shrink-0">
+                                <span class="text-sm font-black text-orange-500 flex-shrink-0">
                                     {{ trainee.hours }}h
                                 </span>
                             </div>
@@ -215,12 +211,12 @@ onMounted(() => generateQr())
                             </span>
                         </div>
                         <div class="w-44 h-44 bg-gray-50 border-2 border-dashed rounded-2xl flex items-center justify-center mb-4 overflow-hidden p-2"
-                            :class="activeSession ? 'border-indigo-200' : 'border-gray-200'">
+                            :class="activeSession ? 'border-orange-200' : 'border-gray-200'">
                             <div v-if="activeSession" id="admin-qr"></div>
                             <span v-else class="text-gray-400 text-xs px-4 text-center">No active session found</span>
                         </div>
                         <Link :href="route('qr.index')"
-                            class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg transition text-center text-sm">
+                            class="w-full py-3 px-4 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-lg transition text-center text-sm">
                             {{ activeSession ? 'MANAGE ACTIVE QR' : 'GENERATE NEW QR' }}
                         </Link>
                         <p class="mt-3 text-[10px] text-gray-400">
@@ -233,7 +229,7 @@ onMounted(() => generateQr())
                         <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
                             <h3 class="text-lg font-bold text-gray-800">Pending Tasks</h3>
                             <Link :href="route('task.index-admin')"
-                                class="text-sm text-indigo-600 font-semibold hover:text-indigo-800">
+                                class="text-sm text-orange-500 font-semibold hover:text-orange-700">
                                 View All →
                             </Link>
                         </div>
@@ -282,22 +278,15 @@ onMounted(() => generateQr())
                             <div v-for="trainee in pendingApprovals" :key="trainee.id"
                                 class="px-5 py-3.5 hover:bg-gray-50 transition">
                                 <div class="flex items-center gap-3">
-                                    <!-- Avatar -->
-                                    <div class="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-400 to-violet-500 flex items-center justify-center flex-shrink-0 shadow-sm">
+                                    <div class="w-9 h-9 rounded-full bg-gradient-to-br from-orange-400 to-orange-500 flex items-center justify-center flex-shrink-0 shadow-sm">
                                         <span class="text-white text-xs font-black">
                                             {{ trainee.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() }}
                                         </span>
                                     </div>
-                                    <!-- Info -->
                                     <div class="flex-1 min-w-0">
                                         <p class="text-sm font-semibold text-gray-800 truncate">{{ trainee.name }}</p>
                                         <p class="text-xs text-gray-400 truncate">{{ trainee.school }}</p>
                                     </div>
-                                    <!-- Action -->
-                                    <Link :href="route('trainees.show', trainee.id)"
-                                        class="text-[10px] font-black text-indigo-600 hover:text-indigo-800 uppercase flex-shrink-0">
-                                        Review →
-                                    </Link>
                                 </div>
                             </div>
                             <div v-if="!pendingApprovals.length" class="px-6 py-10 text-center">
@@ -307,7 +296,6 @@ onMounted(() => generateQr())
                     </div>
 
                 </div>
-                
 
             </div>
         </div>

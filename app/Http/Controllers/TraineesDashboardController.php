@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 use Inertia\Inertia;
 use Illuminate\Http\Request;
-use App\Models\TraineesHours;
 use App\Models\AssignTaskTo;
 use App\Models\TimeLog;
 use App\Models\QrSession;
@@ -14,8 +13,7 @@ class TraineesDashboardController extends Controller
 {
     public function index()
     {
-        $trainee      = auth('trainee')->user();
-        $traineeHours = TraineesHours::where('trainee_id', $trainee->id)->first();
+        $trainee = auth('trainee')->user();
 
         $activeSession = QrSession::where('is_active', true)->first();
         $scanUrl = $activeSession ? route('qr.scan', ['token' => $activeSession->token]) : null;
@@ -54,7 +52,7 @@ class TraineesDashboardController extends Controller
             });
 
         $currentHoursLive = round($currentHoursLive, 1);
-        $requiredHours    = (float) ($traineeHours?->requiredhours ?? 0);
+        $requiredHours    = (float) ($trainee->ojt_hours ?? 0);
         $remainingHours   = max(0, $requiredHours - $currentHoursLive);
         $remainingDays    = $remainingHours > 0 ? ceil($remainingHours / 9) : 0;
 
@@ -84,7 +82,7 @@ class TraineesDashboardController extends Controller
 
         return Inertia::render('TraineesDashboard', [
             'trainee' => [
-                'name'        => $trainee->name,
+                'name'        => trim("{$trainee->first_name} {$trainee->middle_name} {$trainee->last_name}"),
                 'id'          => 'INT-' . str_pad($trainee->id, 4, '0', STR_PAD_LEFT),
                 'email'       => $trainee->email,
                 'school'      => $trainee->school,

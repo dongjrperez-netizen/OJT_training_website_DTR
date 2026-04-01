@@ -7,10 +7,12 @@ const props = defineProps({
     dtrrequest: Array,
 })
 
-const getMonthName = (monthNumber) => {
-    const date = new Date()
-    date.setMonth(monthNumber - 1)
-    return date.toLocaleString('en-US', { month: 'long' })
+const formatDate = (dateString) => {
+    if (!dateString) return 'N/A'
+    const [y, m, d] = dateString.split('-')
+    return new Date(y, m - 1, d).toLocaleDateString('en-US', {
+        year: 'numeric', month: 'short', day: 'numeric'
+    })
 }
 
 // ── Approve ────────────────────────────────────────────────
@@ -95,7 +97,7 @@ const submitReject = () => {
                             <div class="space-y-2 border-t border-gray-50 pt-4">
                                 <div class="flex justify-between text-sm">
                                     <span class="text-gray-500">Requested Period:</span>
-                                    <span class="font-semibold text-gray-800">{{ getMonthName(request.month) }} {{ request.year }}</span>
+                                    <span class="font-semibold text-gray-800 text-right">{{ formatDate(request.start_date) }} - {{ formatDate(request.end_date) }}</span>
                                 </div>
                                 <div class="flex justify-between text-sm">
                                     <span class="text-gray-500">Date Sent:</span>
@@ -166,7 +168,7 @@ const submitReject = () => {
                     <p class="text-sm text-gray-500 mb-4">
                         Rejecting DTR request for
                         <span class="font-semibold text-gray-700">{{ rejectTarget?.trainee?.name }}</span>
-                        — {{ getMonthName(rejectTarget?.month) }} {{ rejectTarget?.year }}
+                        — {{ formatDate(rejectTarget?.start_date) }} to {{ formatDate(rejectTarget?.end_date) }}
                     </p>
 
                     <div class="mb-5">

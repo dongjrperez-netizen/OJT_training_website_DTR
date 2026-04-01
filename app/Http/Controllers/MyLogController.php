@@ -16,7 +16,9 @@ class MyLogController extends Controller
         return $rawLogs->map(fn($log) => [
             'id'            => $log->id,
             'trainee_id'    => $log->trainee_id,
-            'student_name'  => $log->trainee?->name ?? '—',
+            'student_name'  => $log->trainee 
+                ? trim("{$log->trainee->first_name} {$log->trainee->middle_name} {$log->trainee->last_name}")
+                : '—',
             'date'          => $log->date,
             'morning_in'    => $log->morning_in,
             'morning_out'   => $log->morning_out,
@@ -46,7 +48,10 @@ class MyLogController extends Controller
 
         return Inertia::render('Trainee/MyLog/index', [
             'dtrLogs'    => $logs,
-            'trainees'   => \App\Models\Trainee::all(['id', 'name']),
+            'trainees'   => \App\Models\Trainee::all()->map(fn($t) => [
+                'id'   => $t->id,
+                'name' => trim("{$t->first_name} {$t->middle_name} {$t->last_name}"),
+            ]),
             'totalHours' => round(array_sum(array_column($logs, 'hours')), 1),
         ]);
     }
@@ -64,12 +69,12 @@ class MyLogController extends Controller
 
         $myRequests = DtrDownloadRequest::where('trainee_id', $trainee->id)
             ->latest()
-            ->get(['id', 'month', 'year', 'status', 'notes', 'created_at']);
+            ->get(['id', 'start_date', 'end_date', 'status', 'notes', 'created_at']);
 
         return Inertia::render('Trainee/MyLog/DTRshow', [
             'dtrLogs'     => $logs,
             'totalHours'  => round(array_sum(array_column($logs, 'hours')), 1),
-            'traineeName' => $trainee->name,
+            'traineeName' => trim("{$trainee->first_name} {$trainee->middle_name} {$trainee->last_name}"),
             'myRequests'  => $myRequests,
         ]);
     }

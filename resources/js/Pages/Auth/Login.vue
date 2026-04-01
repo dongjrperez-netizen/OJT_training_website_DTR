@@ -2,11 +2,12 @@
 import Checkbox from '@/Components/Checkbox.vue';
 import InputError from '@/Components/InputError.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 
-defineProps({
+const props = defineProps({
     canResetPassword: { type: Boolean },
     status: { type: String },
+    type: { type: String, default: 'ojt' }, // 'ojt' or 'supervisor'
 });
 
 const form = useForm({
@@ -17,6 +18,9 @@ const form = useForm({
 
 const showPassword = ref(false);
 
+const isOJT = computed(() => props.type === 'ojt');
+const pageTitle = computed(() => isOJT.value ? 'Login/Intern (OJT)' : 'Login/Supervisor');
+
 const submit = () => {
     form.post(route('login'), {
         onFinish: () => form.reset('password'),
@@ -25,7 +29,7 @@ const submit = () => {
 </script>
 
 <template>
-    <Head title="Login/Intern (OJT)" />
+    <Head :title="pageTitle" />
 
     <div class="min-h-screen flex bg-gray-100">
 
@@ -130,16 +134,16 @@ const submit = () => {
                         </button>
 
                         <!-- Divider -->
-                        <div class="flex items-center gap-3 my-1">
+                        <div v-if="isOJT" class="flex items-center gap-3 my-1">
                             <div class="flex-1 h-px bg-gray-100"></div>
                             <span class="text-xs text-gray-400">Or</span>
                             <div class="flex-1 h-px bg-gray-100"></div>
                         </div>
 
-                        <!-- Register -->
-                        <p class="text-center text-sm text-gray-500">
+                        <!-- Register (Only for OJT) -->
+                        <p v-if="isOJT" class="text-center text-sm text-gray-500">
                             Don't have an account?
-                            <Link :href="route('register')" class="text-orange-500 font-medium hover:underline">
+                            <Link :href="route('application.index')" class="text-orange-500 font-medium hover:underline">
                                 Create Account
                             </Link>
                         </p>

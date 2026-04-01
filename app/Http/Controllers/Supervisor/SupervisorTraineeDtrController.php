@@ -31,7 +31,11 @@ class SupervisorTraineeDtrController extends Controller
 
         $trainees = Trainee::where('status', 'active')
             ->whereIn('id', $traineeIds)
-            ->get(['id', 'name']);
+            ->get()
+            ->map(fn($t) => [
+                'id'   => $t->id,
+                'name' => trim("{$t->first_name} {$t->middle_name} {$t->last_name}"),
+            ]);
 
         return Inertia::render('Supervisor/TraineeDTR/index', [
             'dtrLogs'  => $logs,
@@ -44,7 +48,9 @@ class SupervisorTraineeDtrController extends Controller
         return $rawLogs->map(fn($log) => [
             'id'            => $log->id,
             'trainee_id'    => $log->trainee_id,
-            'student_name'  => $log->trainee?->name ?? '—',
+            'student_name'  => $log->trainee 
+                ? trim("{$log->trainee->first_name} {$log->trainee->middle_name} {$log->trainee->last_name}")
+                : '—',
             'date'          => $log->date,
             'morning_in'    => $log->morning_in,
             'morning_out'   => $log->morning_out,
@@ -70,7 +76,11 @@ class SupervisorTraineeDtrController extends Controller
 
         $trainees = Trainee::whereIn('id', $traineeIds)
             ->where('status', 'active')
-            ->get(['id', 'name']);
+            ->get()
+            ->map(fn($t) => [
+                'id'   => $t->id,
+                'name' => trim("{$t->first_name} {$t->middle_name} {$t->last_name}"),
+            ]);
 
         $logs = $this->mapLogs(
             TimeLog::with('trainee')

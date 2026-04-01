@@ -55,18 +55,10 @@ defineProps({
 
                 <div class="w-full space-y-4 mt-auto">
                     <Link
-                        :href="route('login')"
+                        :href="route('login', { type: 'ojt' })"
                         class="w-full flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-orange-400 to-orange-600 text-white font-bold rounded-xl shadow-md hover:opacity-90 transition"
                     >
                         Login <span class="text-lg">→</span>
-                    </Link>
-
-                    <Link
-                        v-if="canRegister"
-                        :href="route('application.index')"
-                        class="w-full block py-3.5 bg-white text-orange-400 font-semibold rounded-xl border border-gray-100 shadow-sm hover:bg-gray-50 transition"
-                    >
-                        Create Account +
                     </Link>
                 </div>
             </div>
@@ -84,7 +76,7 @@ defineProps({
 
                 <div class="w-full space-y-4 mt-auto">
                     <Link
-                        :href="route('login')"
+                        :href="route('login', { type: 'supervisor' })"
                         class="w-full flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-orange-400 to-orange-600 text-white font-bold rounded-xl shadow-md hover:opacity-90 transition"
                     >
                         Login <span class="text-lg">→</span>

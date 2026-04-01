@@ -37,6 +37,7 @@ class PrivilegeSeeder extends Seeder
             ['name' => 'Update Task',               'role' => 'supervisor', 'actions' => 'edit',   'created_at' => now(), 'updated_at' => now()],
             ['name' => 'Delete Task',               'role' => 'supervisor', 'actions' => 'delete', 'created_at' => now(), 'updated_at' => now()],
             ['name' => 'View Intern DTR Request',   'role' => 'supervisor', 'actions' => 'view', 'created_at' => now(), 'updated_at' => now()],
+            ['name' => 'Supervisor Settings',        'role' => 'supervisor', 'actions' => 'view', 'created_at' => now(), 'updated_at' => now()],
 
             // ── TRAINEE ROLE ─────────────────────────────────────────
             ['name' => 'Trainee Dashboard',         'role' => 'trainee', 'actions' => 'view',   'created_at' => now(), 'updated_at' => now()],

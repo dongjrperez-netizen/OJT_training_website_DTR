@@ -28,6 +28,8 @@ class UserRoleSeeder extends Seeder
             'Add Task',
             'Update Task',
             'Delete Task',
+            'View Intern DTR Request',
+            'Supervisor Settings',
         ];
 
         foreach ($supervisorPrivileges as $name) {

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>DTR - {{ $traineeName }} - {{ $monthName }} {{ $year }}</title>
+    <title>DTR - {{ $traineeName }} - {{ $startDate }} to {{ $endDate }}</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -142,7 +142,7 @@
             <div class="company-name">WEB SOLUTIONS CORP</div>
             <div class="subtitle">Daily Time Record</div>
         </div>
-        <div class="period">{{ $monthName }} {{ $year }}</div>
+        <div class="period">{{ $startDate }} – {{ $endDate }}</div>
     </div>
 
     <!-- Info bar -->
@@ -161,7 +161,7 @@
     <table>
         <thead>
             <tr>
-                <th rowspan="2" style="width:40px">Days</th>
+                <th rowspan="2" style="width:80px">Date</th>
                 <th colspan="2">MORNING</th>
                 <th colspan="2">AFTERNOON</th>
                 <th rowspan="2" style="width:50px">Hours</th>
@@ -176,30 +176,18 @@
         </thead>
         <tbody>
             @foreach ($rows as $row)
-            <tr class="{{ $row['is_today'] ? 'today-row' : ($row['logged'] ? 'logged' : ($row['day'] % 2 === 0 ? 'striped' : '')) }}">
-
-                <td class="day {{ $row['is_today'] ? 'today' : '' }}">{{ $row['day'] }}</td>
-
-                @if ($row['logged'])
-                    <td class="time">{{ $row['morning_in'] }}</td>
-                    <td class="time">{{ $row['morning_out'] }}</td>
-                    <td class="time">{{ $row['afternoon_in'] }}</td>
-                    <td class="time">{{ $row['afternoon_out'] }}</td>
-                    <td class="{{ $row['hours'] ? 'hours' : 'hours empty' }}">
-                        {{ $row['hours'] ? $row['hours'] . 'h' : '—' }}
-                    </td>
-                    <td>
-                        <span class="badge {{ $row['badge_cls'] }}">{{ $row['status'] }}</span>
-                    </td>
-                @else
-                    <td class="empty">—</td>
-                    <td class="empty">—</td>
-                    <td class="empty">—</td>
-                    <td class="empty">—</td>
-                    <td class="empty">—</td>
-                    <td class="empty">—</td>
-                @endif
-
+            <tr class="logged">
+                <td class="day">{{ $row['date'] }}</td>
+                <td class="time">{{ $row['morning_in'] }}</td>
+                <td class="time">{{ $row['morning_out'] }}</td>
+                <td class="time">{{ $row['afternoon_in'] }}</td>
+                <td class="time">{{ $row['afternoon_out'] }}</td>
+                <td class="{{ $row['hours'] ? 'hours' : 'hours empty' }}">
+                    {{ $row['hours'] ? $row['hours'] . 'h' : '—' }}
+                </td>
+                <td>
+                    <span class="badge {{ $row['badge_cls'] }}">{{ $row['status'] }}</span>
+                </td>
             </tr>
             @endforeach
         </tbody>
@@ -207,7 +195,7 @@
 
     <!-- Footer -->
     <div class="footer">
-        <p><strong>{{ $logsCount }}</strong> / {{ $daysInMonth }} days logged in {{ $monthName }} {{ $year }}</p>
+        <p><strong>{{ $logsCount }}</strong> days logged</p>
         <p>Total Hours: <strong>{{ $totalHours }}h</strong></p>
     </div>
 

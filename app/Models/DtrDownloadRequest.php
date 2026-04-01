@@ -14,7 +14,10 @@ class DtrDownloadRequest extends Model
         'user_id',
         'month',
         'year',
+        'start_date',
+        'end_date',
         'status',
+        'reviewed_at',
         'notes'
     ];
 

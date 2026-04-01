@@ -42,21 +42,25 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
         $credentials = $this->only('email', 'password');
 
+        // Try trainee guard first
         if (Auth::guard('trainee')->attempt($credentials)) {
             $trainee = Auth::guard('trainee')->user();
             if ($trainee->status !== 'active') {
                 Auth::guard('trainee')->logout();
+                $this->session()->flush();
                 throw ValidationException::withMessages(['email' => 'Account pending approval.']);
             }
             RateLimiter::clear($this->throttleKey());
             return; 
         }
 
+        // Try web guard
         if (Auth::guard('web')->attempt($credentials)) {
             $user = Auth::guard('web')->user();
             
             if ($user->roles()->count() === 0) {
-                Auth::logout(); 
+                Auth::guard('web')->logout();
+                $this->session()->flush();
                 throw ValidationException::withMessages(['email' => 'No assigned role.']);
             }
 

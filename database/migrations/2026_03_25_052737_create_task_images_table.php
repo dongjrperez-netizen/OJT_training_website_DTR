@@ -11,11 +11,8 @@ return new class extends Migration
         Schema::create('task_images', function (Blueprint $table) {
             $table->id();
             $table->foreignId('task_id')->nullable()->constrained('tasks')->onDelete('cascade');
-
             $table->string('current_image')->nullable();
-
             $table->string('present_image')->nullable();
-
             $table->timestamps();
         });
     }

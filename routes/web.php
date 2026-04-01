@@ -9,7 +9,6 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\RolesController;
 use App\Http\Controllers\PrivilegeController;
 use App\Http\Controllers\SupervisorDashboardController;
-use App\Http\Controllers\SupervisorTraineeController;
 use App\Http\Controllers\TraineeController;
 use App\Http\Controllers\TraineesDashboardController;
 use App\Http\Controllers\DTRController;
@@ -26,9 +25,12 @@ use App\Http\Controllers\DtrDownloadRequestController;
 use Illuminate\Http\Request;
 
 use App\Http\Controllers\Admin\AdminTaskController;
+use App\Http\Controllers\Admin\AdminTraineeController;
 
 use App\Http\Controllers\Supervisor\SupervisorTraineeDtrController;
 use App\Http\Controllers\Supervisor\SupervisorTaskController;
+use App\Http\Controllers\Supervisor\SupervisorTraineeController;
+use App\Http\Controllers\Supervisor\SupervisorSettingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -69,7 +71,7 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware('auth')->group(function () {
     Route::resource('privileges', PrivilegeController::class);
     Route::resource('employees', EmployeeController::class);
-    Route::resource('supervisor', SupervisorDashboardController::class);
+    Route::get('/supervisor', [SupervisorDashboardController::class, 'index'])->name('supervisor.index');
 });
 
 //Supervisor Routes
@@ -88,6 +90,13 @@ Route::middleware('auth')->group(function () {
     Route::delete('/task/{task}',    [SupervisorTaskController::class, 'destroy'])->name('task.destroy');
 
     Route::get('/supervisor/trainee/index', [SupervisorTraineeController::class, 'index'])->name('supervisortrainee.index');
+    Route::get('/supervisor/trainee/{trainee}', [SupervisorTraineeController::class, 'show'])->name('trainee.show');
+    Route::post('/supervisor/trainee/accept', [SupervisorTraineeController::class, 'accept'])->name('supervisor.trainee.accept');
+
+    // Supervisor Settings
+    Route::get('/supervisor/settings', [SupervisorSettingController::class, 'index'])->name('supervisor.settings');
+    Route::put('/supervisor/settings/info', [SupervisorSettingController::class, 'updateInfo'])->name('supervisor.settings.info');
+    Route::put('/supervisor/settings/password', [SupervisorSettingController::class, 'updatePassword'])->name('supervisor.settings.password');
 
 });
 
@@ -97,13 +106,17 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/task/index/admin',        [AdminTaskController::class, 'index'])->name('task.index-admin');
     Route::get('/admin/tasks/{id}', [AdminTaskController::class, 'show'])->name('admin.tasks.show');
 
+    // Admin Trainees
+    Route::get('/admin/trainees', [AdminTraineeController::class, 'index'])->name('admin.trainees.index');
+    Route::get('/admin/trainees/{trainee}', [AdminTraineeController::class, 'show'])->name('admin.trainees.show');
+    Route::post('/admin/trainees/approve', [AdminTraineeController::class, 'approve'])->name('admin.trainees.approve');
+
 
     // Trainee DTR
-    Route::get('/dtr', [DtrController::class, 'index'])->name('dtr.index');
-    Route::post('/dtr', [DtrController::class, 'store'])->name('dtr.store');
-    Route::put('/dtr/{dtr}', [DtrController::class, 'update'])->name('dtr.update');
-    Route::delete('/dtr/{dtr}', [DtrController::class, 'destroy'])->name('dtr.destroy');
-
+    Route::get('/admin/dtr', [DtrController::class, 'index'])->name('dtr.index');
+    Route::post('/admin/dtr', [DtrController::class, 'store'])->name('dtr.store');
+    Route::put('/admin/dtr/{dtr}', [DtrController::class, 'update'])->name('dtr.update');
+    Route::delete('/admin/dtr/{dtr}', [DtrController::class, 'destroy'])->name('dtr.destroy');
 
     //Settings
     Route::get('/settings/admin', [AdminSettingController::class, 'index'])->name('settingsadmin.index');
@@ -116,8 +129,8 @@ Route::middleware(['auth'])->group(function () {
     //DTR Request
     Route::get('dtr/request/admin',[DtrDownloadRequestController::class, 'DtrRequestAdmin'])->name('adminsidedtrrequest.dtrrequestadmin');
     Route::get('/supervisor/dtr/requests', [DtrDownloadRequestController::class, 'DtrRequestSupervisor'])->name('supervisor.dtr.request.index');
-    Route::patch('/dtr/requests/{dtrDownloadRequest}/approve', [DtrDownloadRequestController::class, 'approve'])->name('dtr.request.approve');
-    Route::patch('/dtr/requests/{dtrDownloadRequest}/reject',  [DtrDownloadRequestController::class, 'reject'])->name('dtr.request.reject');
+    Route::patch('/dtr/requests/{dtrDownloadRequest}/approve', [DtrDownloadRequestController::class, 'adminApprove'])->name('dtr.request.approve');
+    Route::patch('/dtr/requests/{dtrDownloadRequest}/reject',  [DtrDownloadRequestController::class, 'adminReject'])->name('dtr.request.reject');
 });
 
 
@@ -128,7 +141,7 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware('auth')->group(function () {
       Route::get('/trainee/index', [TraineeController::class, 'index'])->name('trainee.index');
       Route::get('/trainee/task', [TraineeController::class, 'task'])->name('trainee.task');
-      Route::get('/trainee/{trainee}', [TraineeController::class, 'show'])->name('trainee.show');
+    //   Route::get('/trainee/{trainee}', [TraineeController::class, 'show'])->name('trainee.show');
       Route::post('/trainees/assign-supervisor', [TraineeController::class, 'assignSupervisor'])->name('trainee.assign-supervisor');
       Route::post('/trainee/create-account', [TraineeController::class, 'createAccount'])->name('trainee.create-account');
 });
@@ -172,7 +185,8 @@ Route::middleware(['auth:trainee'])->group(function () {
 
 Route::middleware('auth:trainee')->group(function () {
     Route::get('/settings',                       [TraineeSettings::class, 'index'])->name('trainee.settings');
-    Route::put('/settings/hours',                 [TraineeSettings::class, 'updateHours'])->name('trainee.hours.update');
+    Route::put('/settings/personal',              [TraineeSettings::class, 'updatePersonalInfo'])->name('trainee.personal.update');
+    Route::put('/settings/password',              [TraineeSettings::class, 'updatePassword'])->name('trainee.password.update');
     Route::post('/settings/emergency',            [TraineeSettings::class, 'storeEmergency'])->name('trainee.emergency.store');
     Route::put('/settings/emergency/{id}',        [TraineeSettings::class, 'updateEmergency'])->name('trainee.emergency.update');
 });

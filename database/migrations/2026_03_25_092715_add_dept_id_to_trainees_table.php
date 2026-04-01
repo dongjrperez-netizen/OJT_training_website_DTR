@@ -1,0 +1,23 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('trainees', function (Blueprint $table) {
+            $table->foreignId('dept_id')->nullable()->constrained('departments')->after('id');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('trainees', function (Blueprint $table) {
+            $table->dropForeign(['dept_id']);
+            $table->dropColumn('dept_id');
+        });
+    }
+};

@@ -15,7 +15,9 @@ class DtrController extends Controller
             ->map(fn($log) => [
                 'id'            => $log->id,
                 'trainee_id'    => $log->trainee_id,
-                'student_name'  => $log->trainee?->name ?? '—',
+                'student_name'  => $log->trainee 
+                    ? trim("{$log->trainee->first_name} {$log->trainee->middle_name} {$log->trainee->last_name}")
+                    : '—',
                 'date'          => $log->date,
                 'morning_in'    => $log->morning_in,
                 'morning_out'   => $log->morning_out,
@@ -29,7 +31,12 @@ class DtrController extends Controller
                     : null,
             ]);
 
-        $trainees = Trainee::where('status', 'active')->get();
+        $trainees = Trainee::where('status', 'active')
+            ->get()
+            ->map(fn($t) => [
+                'id'   => $t->id,
+                'name' => trim("{$t->first_name} {$t->middle_name} {$t->last_name}"),
+            ]);
 
         return Inertia::render('DTR/index', [
             'dtrLogs'  => $logs,

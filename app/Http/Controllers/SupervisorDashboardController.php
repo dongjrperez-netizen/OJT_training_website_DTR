@@ -38,7 +38,7 @@ class SupervisorDashboardController extends Controller
                 'priority'  => $t->priority,
                 'status'    => $t->status,
                 'deadline'  => $t->deadline,
-                'assignees' => $t->assignedTrainees->map(fn($tr) => $tr->name)->join(', ') ?: 'Unassigned',
+                'assignees' => $t->assignedTrainees->map(fn($tr) => trim("{$tr->first_name} {$tr->middle_name} {$tr->last_name}"))->join(', ') ?: 'Unassigned',
             ]);
 
 
@@ -54,7 +54,7 @@ class SupervisorDashboardController extends Controller
                 'priority'  => $t->priority,
                 'status'    => $t->status,
                 'deadline'  => $t->deadline,
-                'assignees' => $t->assignedTrainees->map(fn($tr) => $tr->name)->join(', ') ?: 'Unassigned',
+                'assignees' => $t->assignedTrainees->map(fn($tr) => trim("{$tr->first_name} {$tr->middle_name} {$tr->last_name}"))->join(', ') ?: 'Unassigned',
             ]);
 
         return Inertia::render('Supervisor/SupervisorDashboard', [

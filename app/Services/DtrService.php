@@ -50,42 +50,45 @@ class DtrService
             'This request has not been approved yet.'
         );
 
-        $month     = $dtrDownloadRequest->month;
-        $year      = $dtrDownloadRequest->year;
-        $monthName = Carbon::createFromDate($year, $month, 1)->format('F');
+        $startDate = Carbon::parse($dtrDownloadRequest->start_date);
+        $endDate   = Carbon::parse($dtrDownloadRequest->end_date);
 
         $rawLogs = $this->timeLogRepository
-            ->getMonthlyLogsByTrainee($trainee->id, $month, $year)
-            ->keyBy(fn($log) => Carbon::parse($log->date)->day);
+            ->getLogsByTraineeAndDateRange($trainee->id, $startDate, $endDate);
 
-        $daysInMonth  = Carbon::createFromDate($year, $month, 1)->daysInMonth;
         $totalMinutes = 0;
         $logsCount    = 0;
 
-        $rows = $this->buildDtrRows(
-            rawLogs: $rawLogs,
-            daysInMonth: $daysInMonth,
-            year: $year,
-            month: $month,
-            today: Carbon::today(),
-            totalMinutes: $totalMinutes,
-            logsCount: $logsCount,
-        );
+        $rows = $rawLogs->map(function ($log) use (&$totalMinutes, &$logsCount) {
+            $logsCount++;
+            [$status, $badgeCls] = $this->resolveStatus($log);
+
+            return [
+                'date'          => Carbon::parse($log->date)->format('M d, Y'),
+                'morning_in'    => $this->formatTime($log->morning_in),
+                'morning_out'   => $this->formatTime($log->morning_out),
+                'afternoon_in'  => $this->formatTime($log->afternoon_in),
+                'afternoon_out' => $this->formatTime($log->afternoon_out),
+                'hours'         => $this->computeHours($log, $totalMinutes),
+                'status'        => $status,
+                'badge_cls'     => $badgeCls,
+            ];
+        });
+
+        $traineeName = trim("{$trainee->first_name} {$trainee->middle_name} {$trainee->last_name}");
 
         $pdf = Pdf::loadView('pdf.dtr', [
             'requestId'   => $dtrDownloadRequest->id,
-            'traineeName' => $trainee->name,
+            'traineeName' => $traineeName,
             'school'      => $trainee->school ?? null,
-            'month'       => $month,
-            'year'        => $year,
-            'monthName'   => $monthName,
-            'daysInMonth' => $daysInMonth,
+            'startDate'   => $startDate->format('M d, Y'),
+            'endDate'     => $endDate->format('M d, Y'),
             'logsCount'   => $logsCount,
             'totalHours'  => round($totalMinutes / 60, 1),
             'rows'        => $rows,
         ])->setPaper('a4', 'portrait');
 
-        return $pdf->download("DTR_{$trainee->name}_{$monthName}_{$year}.pdf");
+        return $pdf->download("DTR_{$traineeName}_{$startDate->format('Y-m-d')}_to_{$endDate->format('Y-m-d')}.pdf");
     }
 
     // -------------------------------------------------------------------------
@@ -158,44 +161,6 @@ class DtrService
     // -------------------------------------------------------------------------
     // Private helpers
     // -------------------------------------------------------------------------
-
-    private function buildDtrRows(
-        Collection $rawLogs,
-        int $daysInMonth,
-        int $year,
-        int $month,
-        Carbon $today,
-        int &$totalMinutes,
-        int &$logsCount,
-    ): Collection {
-        return collect(range(1, $daysInMonth))->map(
-            function (int $day) use ($rawLogs, $year, $month, $today, &$totalMinutes, &$logsCount) {
-                $log     = $rawLogs->get($day);
-                $isToday = Carbon::createFromDate($year, $month, $day)->isSameDay($today);
-
-                if (! $log) {
-                    return ['day' => $day, 'logged' => false, 'is_today' => $isToday];
-                }
-
-                $logsCount++;
-
-                [$status, $badgeCls] = $this->resolveStatus($log);
-
-                return [
-                    'day'           => $day,
-                    'logged'        => true,
-                    'is_today'      => $isToday,
-                    'morning_in'    => $this->formatTime($log->morning_in),
-                    'morning_out'   => $this->formatTime($log->morning_out),
-                    'afternoon_in'  => $this->formatTime($log->afternoon_in),
-                    'afternoon_out' => $this->formatTime($log->afternoon_out),
-                    'hours'         => $this->computeHours($log, $totalMinutes),
-                    'status'        => $status,
-                    'badge_cls'     => $badgeCls,
-                ];
-            }
-        );
-    }
 
     private function computeHours(object $log, int &$totalMinutes): ?float
     {

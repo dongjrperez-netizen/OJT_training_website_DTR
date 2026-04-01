@@ -15,7 +15,7 @@ class TraineeController extends Controller
             ->get()
             ->map(fn($t) => [
                 'id'         => $t->id,
-                'name'       => $t->name,
+                'name'       => trim("{$t->first_name} {$t->middle_name} {$t->last_name}"),
                 'email'      => $t->email,
                 'school'     => $t->school,
                 'address'    => $t->address,
@@ -28,33 +28,6 @@ class TraineeController extends Controller
         ]);
     }
 
-
-    public function show(Trainee $trainee)
-    {
-        $trainee->load(['documents', 'assignment.supervisor.department']);
-
-        $supervisor = optional($trainee->assignment)->supervisor;
-
-    
-        $supervisors = \App\Models\User::with('department')
-            ->whereHas('roles', fn($q) => $q->where('name', 'Supervisor'))
-            ->get()
-            ->map(fn($u) => [
-                'id' => $u->id,
-                'name' => $u->name,
-                'department' => $u->department?->name ?? 'Unassigned',
-            ]);
-
-        return Inertia::render('InternRequest/show', [
-            'trainee' => $trainee,
-            'supervisor' => $supervisor ? [
-                'id' => $supervisor->id,
-                'name' => $supervisor->name,
-                'department' => $supervisor->department?->name,
-            ] : null,
-            'supervisors' => $supervisors,
-        ]);
-    }
 
 
     public function createAccount(Request $request)

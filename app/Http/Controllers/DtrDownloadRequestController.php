@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DtrDownloadRequest;
+use App\Models\TimeLog;
 use App\Services\DtrService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,16 +25,16 @@ class DtrDownloadRequestController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'month' => 'required|integer|between:1,12',
-            'year'  => 'required|integer',
-        ]);
+        $traineeId = auth('trainee')->id();
 
-        $this->dtrService->submitRequest(
-            traineeId: auth('trainee')->id(),
-            month: $validated['month'],
-            year: $validated['year'],
-        );
+        $firstLog = TimeLog::where('trainee_id', $traineeId)->oldest('date')->value('date');
+
+        DtrDownloadRequest::create([
+            'trainee_id' => $traineeId,
+            'start_date' => $firstLog ?? now()->toDateString(),
+            'end_date'   => now()->toDateString(),
+            'status'     => 'pending',
+        ]);
 
         return back()->with('message', 'Download request submitted successfully!');
     }

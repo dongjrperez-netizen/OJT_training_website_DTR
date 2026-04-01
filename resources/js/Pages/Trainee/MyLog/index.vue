@@ -1,5 +1,4 @@
 <script setup>
-import { ref } from 'vue'
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue'
 import { Head, Link } from '@inertiajs/vue3'
 import Table from '@/Components/Table.vue'
@@ -63,7 +62,7 @@ const getCompletionStatus = (log) => {
                 <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
                     <Table :columns="columns" :items="dtrLogs" :show-search="true">
 
-                        <!-- Buttons inside table header (same as supervisor) -->
+                        <!-- Buttons inside table header -->
                         <template #headerAction>
                             <div class="flex items-center gap-2">
                                 <Link
@@ -76,15 +75,6 @@ const getCompletionStatus = (log) => {
                                     </svg>
                                     View DTR
                                 </Link>
-                                <!-- <Link
-                                    :href="route('mylog.adddtr')"
-                                    class="px-4 py-2 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 inline-flex items-center gap-1"
-                                >
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                                    </svg>
-                                    Add DTR
-                                </Link> -->
                             </div>
                         </template>
 
@@ -113,17 +103,6 @@ const getCompletionStatus = (log) => {
                                 {{ getCompletionStatus(item).label }}
                             </span>
                         </template>
-
-                        <!-- <template #actions="{ item }">
-                            <div class="flex gap-2 justify-center">
-                                <Link
-                                    :href="route('mylog.adddtr')"
-                                    class="px-3 py-1 bg-green-500 text-white text-xs rounded hover:bg-green-600"
-                                >
-                                    Edit
-                                </Link>
-                            </div>
-                        </template> -->
 
                     </Table>
                 </div>

@@ -11,10 +11,10 @@ const props = defineProps({
 })
 
 const columns = [
-    { key: 'name', label: 'Name' },
+    { key: 'full_name', label: 'Full Name' },
     { key: 'email', label: 'Email' },
     { key: 'school', label: 'School' },
-    { key: 'address', label: 'Address' },
+    { key: 'course', label: 'Course' },
     { key: 'status', label: 'Status' },
 ]
 
@@ -38,7 +38,7 @@ const getStatusClass = (status) => {
 
     <AuthenticatedLayout>
         <template #header>
-            <h2 class="font-semibold text-xl text-black leading-tight">Supervisor Intern</h2>
+            <h2 class="font-semibold text-xl text-black leading-tight">My Department Trainees</h2>
         </template>
 
         <div class="py-6">
@@ -50,9 +50,17 @@ const getStatusClass = (status) => {
                         :show-search="true"
                     >
                         <template #cell-status="{ item }">
-                            <span :class="getStatusClass(item.status)" class="px-2 py-1 rounded-full text-xs font-medium capitalize">
-                                {{ item.status }}
-                            </span>
+                            <div class="flex items-center gap-2">
+                                <span :class="getStatusClass(item.status)" class="px-2 py-1 rounded-full text-xs font-medium capitalize">
+                                    {{ item.status }}
+                                </span>
+                                <span v-if="item.supervisor" class="px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                                    Assigned
+                                </span>
+                                <span v-else class="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                                    Unassigned
+                                </span>
+                            </div>
                         </template>
 
                         <template #actions="{ item }">

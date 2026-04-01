@@ -9,8 +9,22 @@ const props = defineProps({
     emergencyContact: Object,
 })
 
-const hoursForm = useForm({
-    requiredhours: props.traineeHours?.requiredhours ?? '',
+const passwordForm = useForm({
+    current_password: '',
+    password: '',
+    password_confirmation: '',
+})
+
+const personalForm = useForm({
+    first_name: props.trainee?.first_name ?? '',
+    last_name: props.trainee?.last_name ?? '',
+    middle_name: props.trainee?.middle_name ?? '',
+    gender: props.trainee?.gender ?? '',
+    school_id: props.trainee?.school_id ?? '',
+    school: props.trainee?.school ?? '',
+    course: props.trainee?.course ?? '',
+    phonenumber: props.trainee?.phonenumber ?? '',
+    address: props.trainee?.address ?? '',
 })
 
 const contactForm = useForm({
@@ -20,12 +34,21 @@ const contactForm = useForm({
     address:      props.emergencyContact?.address      ?? '',
 })
 
+const activeTab     = ref('personal')
 const showContactForm = ref(false)
-const isEditContact   = ref(!!props.emergencyContact)
 
-const submitHours = () => {
-    hoursForm.put(route('trainee.hours.update'), {
+const submitPersonalInfo = () => {
+    personalForm.put(route('trainee.personal.update'), {
         preserveScroll: true,
+    })
+}
+
+const submitPassword = () => {
+    passwordForm.put(route('trainee.password.update'), {
+        preserveScroll: true,
+        onSuccess: () => {
+            passwordForm.reset()
+        },
     })
 }
 
@@ -43,19 +66,21 @@ const submitContact = () => {
     }
 }
 
-const progressPercent = computed(() => {
-    const required = parseFloat(props.traineeHours?.requiredhours) || 0
-    const current  = parseFloat(props.traineeHours?.currenthours)  || 0
-    if (!required) return 0
-    return Math.min(Math.round((current / required) * 100), 100)
-})
-
-const genderIcon = props.trainee?.gender?.toLowerCase() === 'female' ? '♀' : '♂'
-
 const initials = computed(() => {
-    if (!props.trainee?.name) return '?'
-    return props.trainee.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase()
+    const parts = [props.trainee?.first_name, props.trainee?.last_name]
+    return parts.filter(Boolean).map(n => n[0]).join('').toUpperCase() || '?'
 })
+
+const fullName = computed(() => {
+    return [props.trainee?.first_name, props.trainee?.middle_name, props.trainee?.last_name]
+        .filter(Boolean).join(' ')
+})
+
+const navItems = [
+    { key: 'personal',   label: 'Personal Info',    sub: 'Name, Contact, Address',    icon: 'user' },
+    { key: 'account',    label: 'Account Details',  sub: 'Role, Department, ID',       icon: 'briefcase' },
+    { key: 'password',   label: 'Change Password',  sub: 'Security & authentication',  icon: 'lock' },
+]
 </script>
 
 <template>
@@ -63,213 +88,340 @@ const initials = computed(() => {
 
     <AuthenticatedLayout>
         <template #header>
-            <h2 class="font-semibold text-xl text-black leading-tight">Settings</h2>
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Settings</h2>
         </template>
 
         <div class="py-8 bg-gray-50 min-h-screen">
-            <div class="max-w-2xl mx-auto px-4 space-y-5">
+            <div class="max-w-5xl mx-auto px-4">
+                <div class="flex gap-6 items-start">
 
-                <!-- Profile Card -->
-                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                    <!-- Top accent bar -->
-                    <div class="h-1.5 bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500"></div>
+                    <!-- ── Sidebar ── -->
+                    <aside class="w-56 flex-shrink-0 space-y-3">
 
-                    <div class="p-6">
-                        <p class="text-xs font-black text-gray-400 uppercase tracking-widest mb-5">Profile</p>
-
-                        <div class="flex items-center gap-5">
+                        <!-- Profile card -->
+                        <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-5 text-center shadow-lg">
                             <!-- Avatar -->
-                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center flex-shrink-0 shadow-md">
+                            <div class="w-16 h-16 rounded-full bg-orange-500 flex items-center justify-center mx-auto mb-3 shadow-md">
                                 <span class="text-white text-xl font-black">{{ initials }}</span>
                             </div>
-
-                            <div class="flex-1 min-w-0">
-                                <h3 class="text-lg font-bold text-gray-900 truncate">{{ trainee?.name }}</h3>
-                                <p class="text-sm text-gray-500 truncate">{{ trainee?.email }}</p>
-                                <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-xs font-bold"
-                                    :class="trainee?.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'">
-                                    <span class="w-1.5 h-1.5 rounded-full"
-                                        :class="trainee?.status === 'active' ? 'bg-green-500' : 'bg-yellow-500'"></span>
-                                    {{ trainee?.status ?? 'Pending' }}
+                            <p class="text-white font-bold text-sm leading-tight">{{ fullName }}</p>
+                            <p class="text-gray-400 text-xs mt-0.5">
+                                {{ trainee?.position ?? 'Intern (OJT)' }}
+                            </p>
+                            <div class="flex items-center justify-center gap-1.5 mt-3">
+                                <span class="px-2.5 py-0.5 bg-orange-500 text-white text-xs font-bold rounded-full">
+                                    Student
+                                </span>
+                                <span class="flex items-center gap-1 px-2.5 py-0.5 bg-green-500/20 text-green-400 text-xs font-bold rounded-full">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-green-400 inline-block"></span>
+                                    Active
                                 </span>
                             </div>
                         </div>
 
-                        <!-- Info Grid -->
-                        <div class="mt-5 grid grid-cols-2 gap-3">
-                            <div class="bg-gray-50 rounded-xl p-3">
-                                <p class="text-xs text-gray-400 font-medium mb-0.5">Gender</p>
-                                <p class="text-sm font-semibold text-gray-700">{{ trainee?.gender ?? '—' }}</p>
-                            </div>
-                            <div class="bg-gray-50 rounded-xl p-3">
-                                <p class="text-xs text-gray-400 font-medium mb-0.5">Phone</p>
-                                <p class="text-sm font-semibold text-gray-700">{{ trainee?.phonenumber ?? '—' }}</p>
-                            </div>
-                            <div class="bg-gray-50 rounded-xl p-3 col-span-2">
-                                <p class="text-xs text-gray-400 font-medium mb-0.5">School</p>
-                                <p class="text-sm font-semibold text-gray-700">{{ trainee?.school ?? '—' }}</p>
-                            </div>
-                            <div class="bg-gray-50 rounded-xl p-3 col-span-2">
-                                <p class="text-xs text-gray-400 font-medium mb-0.5">Address</p>
-                                <p class="text-sm font-semibold text-gray-700">{{ trainee?.address ?? '—' }}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Required Hours Card -->
-                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div class="h-1.5 bg-gradient-to-r from-emerald-400 to-teal-500"></div>
-
-                    <div class="p-6">
-                        <p class="text-xs font-black text-gray-400 uppercase tracking-widest mb-5">OJT Hours</p>
-
-                        <!-- Hours Summary -->
-                        <div class="grid grid-cols-3 gap-3 mb-5">
-                            <div class="text-center bg-indigo-50 rounded-xl p-3">
-                                <p class="text-2xl font-black text-indigo-600">{{ traineeHours?.requiredhours ?? '—' }}</p>
-                                <p class="text-xs text-indigo-400 font-medium mt-0.5">Required</p>
-                            </div>
-                            <div class="text-center bg-emerald-50 rounded-xl p-3">
-                                <p class="text-2xl font-black text-emerald-600">{{ traineeHours?.currenthours ?? '0' }}</p>
-                                <p class="text-xs text-emerald-400 font-medium mt-0.5">Completed</p>
-                            </div>
-                            <div class="text-center bg-orange-50 rounded-xl p-3">
-                                <p class="text-2xl font-black text-orange-500">{{ traineeHours?.remaininghours ?? '—' }}</p>
-                                <p class="text-xs text-orange-400 font-medium mt-0.5">Remaining</p>
-                            </div>
-                        </div>
-
-                        <!-- Progress Bar -->
-                        <div v-if="traineeHours?.requiredhours" class="mb-5">
-                            <div class="flex justify-between text-xs text-gray-400 mb-1.5">
-                                <span>Progress</span>
-                                <span class="font-bold text-indigo-600">{{ progressPercent }}%</span>
-                            </div>
-                            <div class="w-full bg-gray-100 rounded-full h-2.5">
-                                <div class="h-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-500"
-                                    :style="{ width: progressPercent + '%' }"></div>
-                            </div>
-                        </div>
-
-                        <!-- Required Hours Input -->
-                        <form @submit.prevent="submitHours">
-                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">
-                                Set Required Hours
-                            </label>
-                            <div class="flex gap-2">
-                                <input
-                                    v-model="hoursForm.requiredhours"
-                                    type="number"
-                                    min="1"
-                                    placeholder="e.g. 486"
-                                    class="flex-1 rounded-xl border-gray-200 shadow-sm text-sm focus:ring-indigo-500 focus:border-indigo-500"
-                                />
-                                <button
-                                    type="submit"
-                                    :disabled="hoursForm.processing"
-                                    class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-xl transition disabled:opacity-60 active:scale-95">
-                                    Save
-                                </button>
-                            </div>
-                            <p v-if="hoursForm.errors.requiredhours" class="text-red-500 text-xs mt-1">
-                                {{ hoursForm.errors.requiredhours }}
-                            </p>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- Emergency Contact Card -->
-                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div class="h-1.5 bg-gradient-to-r from-rose-400 to-pink-500"></div>
-
-                    <div class="p-6">
-                        <p class="text-xs font-black text-gray-400 uppercase tracking-widest mb-5">Emergency Contact</p>
-
-                        <!-- Contact exists — display it -->
-                        <template v-if="emergencyContact && !showContactForm">
-                            <div class="flex items-start gap-4">
-                                <div class="w-12 h-12 rounded-xl bg-rose-100 flex items-center justify-center flex-shrink-0">
-                                    <svg class="w-6 h-6 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <!-- Nav -->
+                        <nav class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                            <button
+                                v-for="item in navItems"
+                                :key="item.key"
+                                @click="activeTab = item.key"
+                                class="w-full flex items-center gap-3 px-4 py-3.5 text-left transition-all group border-b border-gray-50 last:border-0"
+                                :class="activeTab === item.key
+                                    ? 'bg-orange-500 text-white'
+                                    : 'text-gray-600 hover:bg-gray-50'"
+                            >
+                                <!-- Icon -->
+                                <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 transition-all"
+                                    :class="activeTab === item.key ? 'bg-white/20' : 'bg-gray-100 group-hover:bg-orange-50'">
+                                    <!-- user icon -->
+                                    <svg v-if="item.icon === 'user'" class="w-4 h-4"
+                                        :class="activeTab === item.key ? 'text-white' : 'text-orange-400'"
+                                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                                     </svg>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <p class="font-bold text-gray-800">{{ emergencyContact.name }}</p>
-                                    <p class="text-sm text-rose-500 font-medium">{{ emergencyContact.relationship }}</p>
-                                    <p class="text-sm text-gray-500 mt-1">{{ emergencyContact.phonenumber }}</p>
-                                    <p class="text-xs text-gray-400 mt-0.5 truncate">{{ emergencyContact.address }}</p>
-                                </div>
-                            </div>
-                            <button
-                                @click="showContactForm = true"
-                                class="mt-4 w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 text-sm font-bold rounded-xl transition">
-                                Edit Contact
-                            </button>
-                        </template>
-
-                        <!-- No contact yet -->
-                        <template v-else-if="!emergencyContact && !showContactForm">
-                            <div class="text-center py-6">
-                                <div class="w-14 h-14 bg-rose-50 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                                    <svg class="w-7 h-7 text-rose-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <!-- briefcase icon -->
+                                    <svg v-if="item.icon === 'briefcase'" class="w-4 h-4"
+                                        :class="activeTab === item.key ? 'text-white' : 'text-blue-400'"
+                                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                                            d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                    </svg>
+                                    <!-- lock icon -->
+                                    <svg v-if="item.icon === 'lock'" class="w-4 h-4"
+                                        :class="activeTab === item.key ? 'text-white' : 'text-gray-400'"
+                                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                                     </svg>
                                 </div>
-                                <p class="text-sm text-gray-500 font-medium">No emergency contact added</p>
-                                <p class="text-xs text-gray-400 mt-1">Add someone we can contact in case of emergency</p>
-                                <button
-                                    @click="showContactForm = true"
-                                    class="mt-4 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold rounded-xl transition active:scale-95">
-                                    + Add Contact Person
-                                </button>
-                            </div>
-                        </template>
 
-                        <!-- Contact Form -->
-                        <form v-if="showContactForm" @submit.prevent="submitContact" class="space-y-3">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                                <input v-model="contactForm.name" type="text" placeholder="Juan Dela Cruz"
-                                    class="w-full rounded-xl border-gray-200 shadow-sm text-sm focus:ring-rose-500 focus:border-rose-500" />
-                                <p v-if="contactForm.errors.name" class="text-red-500 text-xs mt-1">{{ contactForm.errors.name }}</p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Relationship</label>
-                                <input v-model="contactForm.relationship" type="text" placeholder="Parent, Sibling, Guardian..."
-                                    class="w-full rounded-xl border-gray-200 shadow-sm text-sm focus:ring-rose-500 focus:border-rose-500" />
-                                <p v-if="contactForm.errors.relationship" class="text-red-500 text-xs mt-1">{{ contactForm.errors.relationship }}</p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
-                                <input v-model="contactForm.phonenumber" type="text" placeholder="09XX XXX XXXX"
-                                    class="w-full rounded-xl border-gray-200 shadow-sm text-sm focus:ring-rose-500 focus:border-rose-500" />
-                                <p v-if="contactForm.errors.phonenumber" class="text-red-500 text-xs mt-1">{{ contactForm.errors.phonenumber }}</p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Address</label>
-                                <input v-model="contactForm.address" type="text" placeholder="Street, City, Province"
-                                    class="w-full rounded-xl border-gray-200 shadow-sm text-sm focus:ring-rose-500 focus:border-rose-500" />
-                                <p v-if="contactForm.errors.address" class="text-red-500 text-xs mt-1">{{ contactForm.errors.address }}</p>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-semibold leading-tight truncate"
+                                        :class="activeTab === item.key ? 'text-white' : 'text-gray-700'">
+                                        {{ item.label }}
+                                    </p>
+                                    <p class="text-xs mt-0.5 truncate"
+                                        :class="activeTab === item.key ? 'text-white/70' : 'text-gray-400'">
+                                        {{ item.sub }}
+                                    </p>
+                                </div>
+
+                                <!-- Arrow -->
+                                <svg v-if="activeTab !== item.key" class="w-4 h-4 text-gray-300 flex-shrink-0"
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </button>
+                        </nav>
+                    </aside>
+
+                    <!-- ── Main Content ── -->
+                    <div class="flex-1 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+
+                        <!-- ── Personal Info Tab ── -->
+                        <div v-if="activeTab === 'personal'" class="p-8">
+                            <form @submit.prevent="submitPersonalInfo" class="space-y-5">
+                                <!-- Row 1: First / Last / Middle -->
+                                <div class="grid grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">First Name</label>
+                                        <input
+                                            v-model="personalForm.first_name"
+                                            type="text"
+                                            class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-700 focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                                        />
+                                        <p v-if="personalForm.errors.first_name" class="text-red-500 text-xs mt-1">
+                                            {{ personalForm.errors.first_name }}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Last Name</label>
+                                        <input
+                                            v-model="personalForm.last_name"
+                                            type="text"
+                                            class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-700 focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                                        />
+                                        <p v-if="personalForm.errors.last_name" class="text-red-500 text-xs mt-1">
+                                            {{ personalForm.errors.last_name }}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Middle Name</label>
+                                        <input
+                                            v-model="personalForm.middle_name"
+                                            type="text"
+                                            class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-700 focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                                        />
+                                    </div>
+                                </div>
+
+                                <!-- Row 2: Gender / Student Number / School -->
+                                <div class="grid grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Gender</label>
+                                        <select
+                                            v-model="personalForm.gender"
+                                            class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-700 focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition appearance-none"
+                                        >
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                        </select>
+                                        <p v-if="personalForm.errors.gender" class="text-red-500 text-xs mt-1">
+                                            {{ personalForm.errors.gender }}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Student Number</label>
+                                        <input
+                                            v-model="personalForm.school_id"
+                                            type="text"
+                                            class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-700 focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                                        />
+                                        <p v-if="personalForm.errors.school_id" class="text-red-500 text-xs mt-1">
+                                            {{ personalForm.errors.school_id }}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">School</label>
+                                        <input
+                                            v-model="personalForm.school"
+                                            type="text"
+                                            class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-700 focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                                        />
+                                        <p v-if="personalForm.errors.school" class="text-red-500 text-xs mt-1">
+                                            {{ personalForm.errors.school }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Row 3: Course / Phone / Address -->
+                                <div class="grid grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Course</label>
+                                        <input
+                                            v-model="personalForm.course"
+                                            type="text"
+                                            class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-700 focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                                        />
+                                        <p v-if="personalForm.errors.course" class="text-red-500 text-xs mt-1">
+                                            {{ personalForm.errors.course }}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Phone Number</label>
+                                        <input
+                                            v-model="personalForm.phonenumber"
+                                            type="text"
+                                            class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-700 focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                                        />
+                                        <p v-if="personalForm.errors.phonenumber" class="text-red-500 text-xs mt-1">
+                                            {{ personalForm.errors.phonenumber }}
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Address</label>
+                                        <input
+                                            v-model="personalForm.address"
+                                            type="text"
+                                            class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-700 focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                                        />
+                                        <p v-if="personalForm.errors.address" class="text-red-500 text-xs mt-1">
+                                            {{ personalForm.errors.address }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Save -->
+                                <div class="flex justify-end pt-2">
+                                    <button
+                                        type="submit"
+                                        :disabled="personalForm.processing"
+                                        class="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold rounded-xl transition active:scale-95 shadow-sm shadow-orange-200 disabled:opacity-60"
+                                    >
+                                        {{ personalForm.processing ? 'Saving...' : 'Save Changes' }}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- ── Account Details Tab ── -->
+                        <div v-if="activeTab === 'account'" class="p-8">
+                            <div class="mb-8">
+                                <h3 class="text-xl font-bold text-gray-900">Account Details</h3>
+                                <p class="text-sm text-gray-400 mt-0.5">Role, department and OJT hours</p>
                             </div>
 
-                            <div class="flex gap-2 pt-1">
-                                <button type="button" @click="showContactForm = false"
-                                    class="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 text-sm font-bold rounded-xl transition">
-                                    Cancel
-                                </button>
-                                <button type="submit" :disabled="contactForm.processing"
-                                    class="flex-1 py-2.5 bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold rounded-xl transition disabled:opacity-60 active:scale-95">
-                                    {{ emergencyContact ? 'Update' : 'Save Contact' }}
-                                </button>
+                            <!-- Info grid -->
+                            <div class="grid grid-cols-2 gap-4 mb-8">
+                                <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Email</p>
+                                    <p class="text-sm font-semibold text-gray-700">{{ trainee?.email ?? '—' }}</p>
+                                </div>
+                                <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Position</p>
+                                    <p class="text-sm font-semibold text-gray-700">{{ trainee?.department?.name ?? '—' }}</p>
+                                </div>
+                                <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Status</p>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold"
+                                        :class="trainee?.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'">
+                                        <span class="w-1.5 h-1.5 rounded-full"
+                                            :class="trainee?.status === 'active' ? 'bg-green-500' : 'bg-yellow-500'"></span>
+                                        {{ trainee?.status ?? 'Pending' }}
+                                    </span>
+                                </div>
                             </div>
-                        </form>
+
+                            <!-- OJT Hours -->
+                            <div class="border-t border-gray-100 pt-6">
+                                <h4 class="text-sm font-bold text-gray-700 mb-4">OJT Hours</h4>
+
+                                <div class="grid grid-cols-3 gap-3 mb-5">
+                                    <div class="text-center bg-indigo-50 rounded-xl p-4 border border-indigo-100">
+                                        <p class="text-2xl font-black text-indigo-600">{{ trainee?.ojt_hours ?? '—' }}</p>
+                                        <p class="text-xs text-indigo-400 font-semibold mt-1">Required</p>
+                                    </div>
+                                    <div class="text-center bg-emerald-50 rounded-xl p-4 border border-emerald-100">
+                                        <p class="text-2xl font-black text-emerald-600">{{ traineeHours?.currenthours ?? '0' }}</p>
+                                        <p class="text-xs text-emerald-400 font-semibold mt-1">Completed</p>
+                                    </div>
+                                    <div class="text-center bg-orange-50 rounded-xl p-4 border border-orange-100">
+                                        <p class="text-2xl font-black text-orange-500">{{ (trainee?.ojt_hours ?? 0) - (traineeHours?.currenthours ?? 0) }}</p>
+                                        <p class="text-xs text-orange-400 font-semibold mt-1">Remaining</p>
+                                    </div>
+                                </div>
+
+                                <div v-if="trainee?.ojt_hours" class="mb-5">
+                                    <div class="flex justify-between text-xs text-gray-400 mb-1.5">
+                                        <span class="font-medium">Progress</span>
+                                        <span class="font-bold text-orange-500">{{ Math.min(Math.round(((traineeHours?.currenthours ?? 0) / trainee.ojt_hours) * 100), 100) }}%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-100 rounded-full h-2">
+                                        <div class="h-2 rounded-full bg-gradient-to-r from-orange-400 to-orange-500 transition-all duration-500"
+                                            :style="{ width: Math.min(Math.round(((traineeHours?.currenthours ?? 0) / trainee.ojt_hours) * 100), 100) + '%' }"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ── Change Password Tab ── -->
+                        <div v-if="activeTab === 'password'" class="p-8">
+                            <div class="mb-8">
+                                <h3 class="text-xl font-bold text-gray-900">Change Password</h3>
+                                <p class="text-sm text-gray-400 mt-0.5">Keep your account secure</p>
+                            </div>
+
+                            <form @submit.prevent="submitPassword" class="space-y-4 max-w-sm">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Current Password</label>
+                                    <input 
+                                        v-model="passwordForm.current_password"
+                                        type="password" 
+                                        placeholder="••••••••"
+                                        class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition" 
+                                    />
+                                    <p v-if="passwordForm.errors.current_password" class="text-red-500 text-xs mt-1">
+                                        {{ passwordForm.errors.current_password }}
+                                    </p>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">New Password</label>
+                                    <input 
+                                        v-model="passwordForm.password"
+                                        type="password" 
+                                        placeholder="••••••••"
+                                        class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition" 
+                                    />
+                                    <p v-if="passwordForm.errors.password" class="text-red-500 text-xs mt-1">
+                                        {{ passwordForm.errors.password }}
+                                    </p>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5">Confirm New Password</label>
+                                    <input 
+                                        v-model="passwordForm.password_confirmation"
+                                        type="password" 
+                                        placeholder="••••••••"
+                                        class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition" 
+                                    />
+                                    <p v-if="passwordForm.errors.password_confirmation" class="text-red-500 text-xs mt-1">
+                                        {{ passwordForm.errors.password_confirmation }}
+                                    </p>
+                                </div>
+                                <div class="pt-1">
+                                    <button 
+                                        type="submit"
+                                        :disabled="passwordForm.processing"
+                                        class="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold rounded-xl transition active:scale-95 shadow-sm shadow-orange-200 disabled:opacity-60">
+                                        {{ passwordForm.processing ? 'Updating...' : 'Update Password' }}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
 
                     </div>
                 </div>
-
             </div>
         </div>
     </AuthenticatedLayout>
