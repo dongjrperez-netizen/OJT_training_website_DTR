@@ -49,16 +49,16 @@ defineProps({
                 </div>
 
                 <h2 class="text-2xl font-bold text-gray-800 mb-2 mt-4">Intern (OJT)</h2>
-                <p class="text-gray-400 text-sm leading-relaxed mb-10 px-2">
+                <p class="text-gray-400 text-sm leading-relaxed px-2 flex-1">
                     Access your time records, track attendance and manage your training schedule.
                 </p>
 
-                <div class="w-full space-y-4 mt-auto">
+                <div class="w-full mt-8">
                     <Link
                         :href="route('login', { type: 'ojt' })"
                         class="w-full flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-orange-400 to-orange-600 text-white font-bold rounded-xl shadow-md hover:opacity-90 transition"
                     >
-                        Login <span class="text-lg">→</span>
+                        Login <span class="text-lg">&rarr;</span>
                     </Link>
                 </div>
             </div>
@@ -70,20 +70,17 @@ defineProps({
                 </div>
 
                 <h2 class="text-2xl font-bold text-gray-800 mb-2 mt-4">Supervisor</h2>
-                <p class="text-gray-400 text-sm leading-relaxed mb-10 px-2">
+                <p class="text-gray-400 text-sm leading-relaxed px-2 flex-1">
                     Monitor team attendance, approve time records, and manage trainee schedules.
                 </p>
 
-                <div class="w-full space-y-4 mt-auto">
+                <div class="w-full mt-8">
                     <Link
                         :href="route('login', { type: 'supervisor' })"
                         class="w-full flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-orange-400 to-orange-600 text-white font-bold rounded-xl shadow-md hover:opacity-90 transition"
                     >
-                        Login <span class="text-lg">→</span>
+                        Login <span class="text-lg">&rarr;</span>
                     </Link>
-
-                    <!-- Invisible placeholder to match Intern card's two-button height -->
-                    <div class="w-full py-3.5 invisible">placeholder</div>
                 </div>
             </div>
 
