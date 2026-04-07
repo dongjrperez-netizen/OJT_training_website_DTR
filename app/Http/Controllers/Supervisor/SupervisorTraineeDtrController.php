@@ -43,6 +43,21 @@ class SupervisorTraineeDtrController extends Controller
         ]);
     }
 
+    private function computeMinutes(string $in, string $out): int
+    {
+        $inTime  = strtotime($in);
+        $outTime = strtotime($out);
+        if (!$inTime || !$outTime || $outTime <= $inTime) return 0;
+        $minutes    = ($outTime - $inTime) / 60;
+        $lunchStart = strtotime('12:00:00');
+        $lunchEnd   = strtotime('13:00:00');
+        if ($inTime < $lunchEnd && $outTime > $lunchStart) {
+            $overlap  = min($outTime, $lunchEnd) - max($inTime, $lunchStart);
+            $minutes -= $overlap / 60;
+        }
+        return (int) max($minutes, 0);
+    }
+
     private function mapLogs($rawLogs): array
     {
         return $rawLogs->map(fn($log) => [
@@ -57,12 +72,7 @@ class SupervisorTraineeDtrController extends Controller
             'afternoon_in'  => $log->afternoon_in,
             'afternoon_out' => $log->afternoon_out,
             'hours'         => $log->morning_in && $log->morning_out
-                ? round((
-                    Carbon::parse($log->morning_in)->diffInMinutes(Carbon::parse($log->morning_out)) +
-                    ($log->afternoon_in && $log->afternoon_out
-                        ? Carbon::parse($log->afternoon_in)->diffInMinutes(Carbon::parse($log->afternoon_out))
-                        : 0)
-                ) / 60, 1)
+                ? round($this->computeMinutes($log->morning_in, $log->morning_out) / 60, 1)
                 : null,
         ])->values()->toArray();
     }
@@ -115,10 +125,8 @@ class SupervisorTraineeDtrController extends Controller
                 ['trainee_id' => $request->trainee_id, 'date' => $date],
                 [
                     'qr_session_id' => $qrSessionId,
-                    'morning_in'    => $entry['morning_in']    ?? null,
-                    'morning_out'   => $entry['morning_out']   ?? null,
-                    'afternoon_in'  => $entry['afternoon_in']  ?? null,
-                    'afternoon_out' => $entry['afternoon_out'] ?? null,
+                    'morning_in'    => $entry['morning_in']  ?? null,
+                    'morning_out'   => $entry['morning_out'] ?? null,
                 ]
             );
         }

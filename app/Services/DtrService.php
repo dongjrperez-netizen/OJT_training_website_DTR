@@ -164,13 +164,23 @@ class DtrService
 
     private function computeHours(object $log, int &$totalMinutes): ?float
     {
-        if (! ($log->morning_in && $log->morning_out && $log->afternoon_in && $log->afternoon_out)) {
+        if (! ($log->morning_in && $log->morning_out)) {
             return null;
         }
 
-        $mins = Carbon::parse($log->morning_in)->diffInMinutes(Carbon::parse($log->morning_out))
-              + Carbon::parse($log->afternoon_in)->diffInMinutes(Carbon::parse($log->afternoon_out));
+        $inTime  = strtotime($log->morning_in);
+        $outTime = strtotime($log->morning_out);
+        $mins    = ($outTime - $inTime) / 60;
 
+        // Deduct 1-hour lunch (12:00 - 13:00) if shift spans it
+        $lunchStart = strtotime('12:00:00');
+        $lunchEnd   = strtotime('13:00:00');
+        if ($inTime < $lunchEnd && $outTime > $lunchStart) {
+            $overlap = min($outTime, $lunchEnd) - max($inTime, $lunchStart);
+            $mins   -= $overlap / 60;
+        }
+
+        $mins = max($mins, 0);
         $totalMinutes += $mins;
 
         return round($mins / 60, 1);

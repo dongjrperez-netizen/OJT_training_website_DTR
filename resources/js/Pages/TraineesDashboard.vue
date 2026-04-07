@@ -140,11 +140,9 @@ const formatDate = (dateStr) => {
 }
 
 const getLogStatus = (log) => {
-    if (log.afternoon_out) return { label: 'Complete',  cls: 'text-green-600 bg-green-50' }
-    if (log.afternoon_in)  return { label: 'PM In',     cls: 'text-blue-600 bg-blue-50' }
-    if (log.morning_out)   return { label: 'Lunch',     cls: 'text-yellow-600 bg-yellow-50' }
-    if (log.morning_in)    return { label: 'AM In',     cls: 'text-indigo-600 bg-indigo-50' }
-    return                        { label: 'Absent',    cls: 'text-gray-400 bg-gray-50' }
+    if (log.morning_out) return { label: 'Complete', cls: 'text-green-600 bg-green-50'   }
+    if (log.morning_in)  return { label: 'In',       cls: 'text-orange-600 bg-orange-50' }
+    return                      { label: 'Absent',   cls: 'text-gray-400 bg-gray-50'     }
 }
 
 
@@ -228,17 +226,17 @@ const getPriorityDot = (priority) => {
                                         {{ scanUrl ? 'Active session — scan station QR' : 'No active session' }}
                                     </p>
 
-                                    <div class="flex flex-wrap items-center gap-y-3 gap-x-2 mb-6">
+                                    <div class="flex flex-wrap items-center gap-y-3 gap-x-4 mb-6">
                                         <div v-for="(step, idx) in [
-                                            { key: 'morning_in', label: 'AM In' },
-                                            { key: 'morning_out', label: 'AM Out' },
-                                            { key: 'afternoon_in', label: 'PM In' },
-                                            { key: 'afternoon_out', label: 'PM Out' }
+                                            { key: 'morning_in',  label: 'Time In'  },
+                                            { key: 'morning_out', label: 'Time Out' },
                                         ]" :key="idx" class="flex items-center gap-1.5">
                                             <span class="w-2.5 h-2.5 rounded-full shadow-sm"
-                                                :class="todayLog?.[step.key] ? 'bg-orange-400' : 'bg-white/20'"></span>
-                                            <span class="text-[10px] text-indigo-100 font-medium">{{ step.label }}</span>
-                                            <div v-if="idx < 3" class="hidden sm:block w-3 h-px bg-white/10 ml-1"></div>
+                                                :class="todayLog?.[step.key] ? 'bg-white' : 'bg-white/20'"></span>
+                                            <span class="text-[10px] text-orange-100 font-medium">{{ step.label }}</span>
+                                            <span v-if="todayLog?.[step.key]" class="text-[10px] text-white font-bold">
+                                                {{ formatTime(todayLog[step.key]) }}
+                                            </span>
                                         </div>
                                     </div>
 
@@ -260,17 +258,21 @@ const getPriorityDot = (priority) => {
                                         class="px-5 py-4 hover:bg-gray-50 transition">
                                         <div class="flex items-center justify-between mb-3">
                                             <p class="text-xs font-black text-gray-800">{{ formatDate(log.date) }}</p>
-                                            <span :class="getLogStatus(log).cls"
-                                                class="px-2 py-0.5 rounded text-[9px] font-black uppercase shadow-sm">
-                                                {{ getLogStatus(log).label }}
-                                            </span>
+                                            <div class="flex items-center gap-1">
+                                                <span :class="getLogStatus(log).cls"
+                                                    class="px-2 py-0.5 rounded text-[9px] font-black uppercase shadow-sm">
+                                                    {{ getLogStatus(log).label }}
+                                                </span>
+                                                <span v-if="log.attendance_status === 'late'"
+                                                    class="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-red-100 text-red-600">
+                                                    Late
+                                                </span>
+                                            </div>
                                         </div>
                                         <div class="grid grid-cols-2 gap-3">
                                             <div v-for="time in [
-                                                { l: 'AM In', v: log.morning_in, c: 'bg-green-400' },
-                                                { l: 'AM Out', v: log.morning_out, c: 'bg-yellow-400' },
-                                                { l: 'PM In', v: log.afternoon_in, c: 'bg-blue-400' },
-                                                { l: 'PM Out', v: log.afternoon_out, c: 'bg-orange-400' }
+                                                { l: 'Time In',  v: log.morning_in,  c: 'bg-green-400'  },
+                                                { l: 'Time Out', v: log.morning_out, c: 'bg-orange-400' },
                                             ]" :key="time.l" class="flex flex-col gap-0.5">
                                                 <span class="text-[9px] text-gray-400 font-bold uppercase flex items-center gap-1">
                                                     <span :class="time.c" class="w-1 h-1 rounded-full"></span>
@@ -406,10 +408,8 @@ const getPriorityDot = (priority) => {
                                     <p class="text-xs font-black text-gray-400 uppercase tracking-widest mb-3">Scan Order</p>
                                     <div class="space-y-2">
                                         <div v-for="(step, i) in [
-                                            { label: '1st — Morning In',    dot: 'bg-green-500' },
-                                            { label: '2nd — Morning Out',   dot: 'bg-yellow-500' },
-                                            { label: '3rd — Afternoon In',  dot: 'bg-blue-500' },
-                                            { label: '4th — Afternoon Out', dot: 'bg-orange-500' },
+                                            { label: '1st scan — Time In',  dot: 'bg-green-500'  },
+                                            { label: '2nd scan — Time Out', dot: 'bg-orange-500' },
                                         ]" :key="i" class="flex items-center gap-2">
                                             <div :class="step.dot" class="w-2 h-2 rounded-full flex-shrink-0"></div>
                                             <p class="text-xs text-gray-600">{{ step.label }}</p>

@@ -11,12 +11,27 @@ use Carbon\Carbon;
 
 class MyLogController extends Controller
 {
+    private function computeMinutes(string $in, string $out): int
+    {
+        $inTime  = strtotime($in);
+        $outTime = strtotime($out);
+        if (!$inTime || !$outTime || $outTime <= $inTime) return 0;
+        $minutes    = ($outTime - $inTime) / 60;
+        $lunchStart = strtotime('12:00:00');
+        $lunchEnd   = strtotime('13:00:00');
+        if ($inTime < $lunchEnd && $outTime > $lunchStart) {
+            $overlap  = min($outTime, $lunchEnd) - max($inTime, $lunchStart);
+            $minutes -= $overlap / 60;
+        }
+        return (int) max($minutes, 0);
+    }
+
     private function mapLogs($rawLogs): array
     {
         return $rawLogs->map(fn($log) => [
             'id'            => $log->id,
             'trainee_id'    => $log->trainee_id,
-            'student_name'  => $log->trainee 
+            'student_name'  => $log->trainee
                 ? trim("{$log->trainee->first_name} {$log->trainee->middle_name} {$log->trainee->last_name}")
                 : '—',
             'date'          => $log->date,
@@ -24,13 +39,9 @@ class MyLogController extends Controller
             'morning_out'   => $log->morning_out,
             'afternoon_in'  => $log->afternoon_in,
             'afternoon_out' => $log->afternoon_out,
-            'hours'         => $log->morning_in && $log->morning_out && $log->afternoon_in && $log->afternoon_out
-                ? round(
-                    (
-                        Carbon::parse($log->morning_in)->diffInMinutes(Carbon::parse($log->morning_out)) +
-                        Carbon::parse($log->afternoon_in)->diffInMinutes(Carbon::parse($log->afternoon_out))
-                    ) / 60, 1
-                )
+            'attendance_status' => $log->status,
+            'hours'         => $log->morning_in && $log->morning_out
+                ? round($this->computeMinutes($log->morning_in, $log->morning_out) / 60, 1)
                 : null,
         ])->values()->toArray();
     }

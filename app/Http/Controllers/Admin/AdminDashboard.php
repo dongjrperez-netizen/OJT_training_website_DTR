@@ -1,6 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+
+namespace App\Http\Controllers\Admin;
+use App\Http\Controllers\Controller;
 
 use App\Models\QrSession;
 use App\Models\Trainee;
@@ -14,9 +16,32 @@ use Carbon\Carbon;
 
 class AdminDashboard extends Controller
 {
+    private function computeMinutes(string $in, string $out): int
+    {
+        $inTime  = strtotime($in);
+        $outTime = strtotime($out);
+        if (!$inTime || !$outTime || $outTime <= $inTime) return 0;
+        $minutes    = ($outTime - $inTime) / 60;
+        $lunchStart = strtotime('12:00:00');
+        $lunchEnd   = strtotime('13:00:00');
+        if ($inTime < $lunchEnd && $outTime > $lunchStart) {
+            $overlap  = min($outTime, $lunchEnd) - max($inTime, $lunchStart);
+            $minutes -= $overlap / 60;
+        }
+        return (int) max($minutes, 0);
+    }
+
     public function index()
     {
-        $activeSession = QrSession::where('is_active', true)->first();
+        // Auto-deactivate expired sessions
+        QrSession::where('is_active', true)
+            ->whereNotNull('valid_until')
+            ->where('valid_until', '<', now())
+            ->update(['is_active' => false]);
+
+        $activeSession = QrSession::where('is_active', true)
+            ->where(fn($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', now()))
+            ->first();
 
         $totalInterns    = Trainee::count();
         $presentToday    = TimeLog::whereDate('date', today())->distinct()->count('trainee_id');
@@ -52,17 +77,8 @@ class AdminDashboard extends Controller
             ->map(function ($logs) {
                 $totalMinutes = 0;
                 foreach ($logs as $log) {
-                    $morningIn  = strtotime($log->morning_in);
-                    $morningOut = strtotime($log->morning_out);
-                    if ($morningOut > $morningIn) {
-                        $totalMinutes += ($morningOut - $morningIn) / 60;
-                    }
-                    if ($log->afternoon_in && $log->afternoon_out) {
-                        $afternoonIn  = strtotime($log->afternoon_in);
-                        $afternoonOut = strtotime($log->afternoon_out);
-                        if ($afternoonOut > $afternoonIn) {
-                            $totalMinutes += ($afternoonOut - $afternoonIn) / 60;
-                        }
+                    if ($log->morning_in && $log->morning_out) {
+                        $totalMinutes += $this->computeMinutes($log->morning_in, $log->morning_out);
                     }
                 }
                 $trainee = $logs->first()->trainee;
@@ -99,7 +115,7 @@ class AdminDashboard extends Controller
                 'email'  => $t->email  ?? '—',
             ]);
 
-        return Inertia::render('Dashboard', [
+        return Inertia::render('Admin/Dashboard', [
             'activeSession'    => $activeSession,
             'presentToday'     => $presentToday,
             'totalInterns'     => $totalInterns,

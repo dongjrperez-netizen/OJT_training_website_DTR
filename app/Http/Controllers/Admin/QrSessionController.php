@@ -1,6 +1,7 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
+use App\Http\Controllers\Controller;
 
 use App\Models\QrSession;
 use Illuminate\Http\Request;
@@ -15,7 +16,7 @@ class QrSessionController extends Controller
             ->where('is_active', true)
             ->first();
 
-        return Inertia::render('Qr/index', [
+        return Inertia::render('Admin/Qr/index', [
             'qrSession' => $qrSession,
             'scanUrl'   => $qrSession 
                             ? url('/qr/scan/' . $qrSession->token) 

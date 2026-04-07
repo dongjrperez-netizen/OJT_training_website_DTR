@@ -52,11 +52,9 @@ const formatTime = (t) => {
 }
 
 const getStatus = (log) => {
-    if (log.afternoon_out) return { label: 'Complete', cls: 'bg-green-100 text-green-700'   }
-    if (log.afternoon_in)  return { label: 'PM In',    cls: 'bg-blue-100 text-blue-700'     }
-    if (log.morning_out)   return { label: 'Lunch',    cls: 'bg-yellow-100 text-yellow-700' }
-    if (log.morning_in)    return { label: 'AM In',    cls: 'bg-indigo-100 text-indigo-700' }
-    return                        { label: 'Absent',   cls: 'bg-gray-100 text-gray-500'     }
+    if (log.morning_out) return { label: 'Complete', cls: 'bg-green-100 text-green-700'   }
+    if (log.morning_in)  return { label: 'In',       cls: 'bg-orange-100 text-orange-700' }
+    return                      { label: 'Absent',   cls: 'bg-gray-100 text-gray-500'     }
 }
 </script>
 
@@ -99,32 +97,31 @@ const getStatus = (log) => {
                                 <thead>
                                     <tr class="bg-gray-100">
                                         <th class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600">Date</th>
-                                        <th class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600">Morning In</th>
-                                        <th class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600">Morning Out</th>
-                                        <th class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600">Afternoon In</th>
-                                        <th class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600">Afternoon Out</th>
+                                        <th class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600">Time In</th>
+                                        <th class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600">Time Out</th>
                                         <th class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600">Hours</th>
                                         <th class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr v-if="filteredLogs.length === 0">
-                                        <td colspan="7" class="border border-gray-200 px-4 py-8 text-center text-gray-400">
+                                        <td colspan="5" class="border border-gray-200 px-4 py-8 text-center text-gray-400">
                                             No DTR logs found for the selected period.
                                         </td>
                                     </tr>
                                     <tr v-for="log in filteredLogs" :key="log.id"
-                                        :class="log.date === new Date().toISOString().split('T')[0] ? 'bg-blue-50' : 'hover:bg-gray-50'">
+                                        :class="log.date === new Date().toISOString().split('T')[0] ? 'bg-orange-50' : 'hover:bg-gray-50'">
                                         <td class="border border-gray-200 px-4 py-3 text-center font-semibold text-gray-700">{{ log.date }}</td>
                                         <td class="border border-gray-200 px-4 py-3 text-center text-gray-700">{{ formatTime(log.morning_in) }}</td>
                                         <td class="border border-gray-200 px-4 py-3 text-center text-gray-700">{{ formatTime(log.morning_out) }}</td>
-                                        <td class="border border-gray-200 px-4 py-3 text-center text-gray-700">{{ formatTime(log.afternoon_in) }}</td>
-                                        <td class="border border-gray-200 px-4 py-3 text-center text-gray-700">{{ formatTime(log.afternoon_out) }}</td>
                                         <td class="border border-gray-200 px-4 py-3 text-center font-semibold" :class="log.hours ? 'text-green-700' : 'text-gray-400'">
                                             {{ log.hours ? log.hours + 'h' : '—' }}
                                         </td>
                                         <td class="border border-gray-200 px-4 py-3 text-center">
-                                            <span :class="getStatus(log).cls" class="px-2 py-1 rounded-full font-bold uppercase text-xs">{{ getStatus(log).label }}</span>
+                                            <div class="flex items-center justify-center gap-1 flex-wrap">
+                                                <span :class="getStatus(log).cls" class="px-2 py-1 rounded-full font-bold uppercase text-xs">{{ getStatus(log).label }}</span>
+                                                <span v-if="log.attendance_status === 'late'" class="px-2 py-1 rounded-full font-bold uppercase text-xs bg-red-100 text-red-600">Late</span>
+                                            </div>
                                         </td>
                                     </tr>
                                 </tbody>

@@ -1,7 +1,7 @@
 <?php
 
-namespace App\Http\Controllers;
-
+namespace App\Http\Controllers\Admin;
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\OjtTimeLogs;
 use App\Models\OfficeLocation;
@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Auth;
 class AdminSettingController extends Controller
 {
     public function index() {
-        return Inertia::render('Settings/index', [
+        return Inertia::render('Admin/Settings/index', [
             'ojttimelogs'    => OjtTimeLogs::latest()->first(),
             'officeLocation' => OfficeLocation::latest()->first(),
         ]);

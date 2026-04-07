@@ -15,7 +15,9 @@ class TraineesDashboardController extends Controller
     {
         $trainee = auth('trainee')->user();
 
-        $activeSession = QrSession::where('is_active', true)->first();
+        $activeSession = QrSession::where('is_active', true)
+            ->where(fn($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', now()))
+            ->first();
         $scanUrl = $activeSession ? route('qr.scan', ['token' => $activeSession->token]) : null;
 
         $todayLog = TimeLog::where('trainee_id', $trainee->id)
@@ -24,13 +26,11 @@ class TraineesDashboardController extends Controller
 
         $clockState = 'none';
         if ($activeSession && $todayLog) {
-            if    (!$todayLog->morning_in)    $clockState = 'morning_in';
-            elseif(!$todayLog->morning_out)   $clockState = 'morning_out';
-            elseif(!$todayLog->afternoon_in)  $clockState = 'afternoon_in';
-            elseif(!$todayLog->afternoon_out) $clockState = 'afternoon_out';
-            else                              $clockState = 'done';
+            if    (!$todayLog->morning_in)  $clockState = 'time_in';
+            elseif(!$todayLog->morning_out) $clockState = 'time_out';
+            else                            $clockState = 'done';
         } elseif ($activeSession) {
-            $clockState = 'morning_in';
+            $clockState = 'time_in';
         }
 
         $totalTasks     = AssignTaskTo::where('trainee_id', $trainee->id)->count();
@@ -41,14 +41,17 @@ class TraineesDashboardController extends Controller
         $currentHoursLive = TimeLog::where('trainee_id', $trainee->id)
             ->whereNotNull('morning_in')
             ->whereNotNull('morning_out')
-            ->whereNotNull('afternoon_in')
-            ->whereNotNull('afternoon_out')
             ->get()
             ->sum(function ($log) {
-                return (
-                    Carbon::parse($log->morning_in)->diffInMinutes(Carbon::parse($log->morning_out)) +
-                    Carbon::parse($log->afternoon_in)->diffInMinutes(Carbon::parse($log->afternoon_out))
-                ) / 60;
+                $inTime  = strtotime($log->morning_in);
+                $outTime = strtotime($log->morning_out);
+                $mins    = ($outTime - $inTime) / 60;
+                $lunchStart = strtotime('12:00:00');
+                $lunchEnd   = strtotime('13:00:00');
+                if ($inTime < $lunchEnd && $outTime > $lunchStart) {
+                    $mins -= (min($outTime, $lunchEnd) - max($inTime, $lunchStart)) / 60;
+                }
+                return max($mins, 0) / 60;
             });
 
         $currentHoursLive = round($currentHoursLive, 1);
@@ -61,11 +64,10 @@ class TraineesDashboardController extends Controller
             ->limit(7)
             ->get()
             ->map(fn($log) => [
-                'date'          => $log->date,
-                'morning_in'    => $log->morning_in,
-                'morning_out'   => $log->morning_out,
-                'afternoon_in'  => $log->afternoon_in,
-                'afternoon_out' => $log->afternoon_out,
+                'date'               => $log->date,
+                'morning_in'         => $log->morning_in,
+                'morning_out'        => $log->morning_out,
+                'attendance_status'  => $log->status,
             ]);
 
         $pendingTasks = AssignTaskTo::where('trainee_id', $trainee->id)
@@ -106,10 +108,8 @@ class TraineesDashboardController extends Controller
             'scanUrl'       => $scanUrl,
             'clockState'    => $clockState,
             'todayLog'      => $todayLog ? [
-                'morning_in'    => $todayLog->morning_in,
-                'morning_out'   => $todayLog->morning_out,
-                'afternoon_in'  => $todayLog->afternoon_in,
-                'afternoon_out' => $todayLog->afternoon_out,
+                'morning_in'  => $todayLog->morning_in,
+                'morning_out' => $todayLog->morning_out,
             ] : null,
         ]);
     }

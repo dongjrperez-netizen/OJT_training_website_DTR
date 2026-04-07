@@ -10,13 +10,11 @@ const props = defineProps({
 })
 
 const columns = [
-    { key: 'student_name',  label: 'Intern' },
-    { key: 'date',          label: 'Date' },
-    { key: 'morning_in',    label: 'Morning In' },
-    { key: 'morning_out',   label: 'Morning Out' },
-    { key: 'afternoon_in',  label: 'Afternoon In' },
-    { key: 'afternoon_out', label: 'Afternoon Out' },
-    { key: 'hours',         label: 'Hours' },
+    { key: 'student_name', label: 'Intern' },
+    { key: 'date',         label: 'Date'   },
+    { key: 'morning_in',   label: 'In'     },
+    { key: 'morning_out',  label: 'Out'    },
+    { key: 'hours',        label: 'Hours'  },
 ]
 
 const formatTime = (timeStr) => {
@@ -40,12 +38,10 @@ const isEdit   = ref(false)
 const currentId = ref(null)
 
 const form = useForm({
-    trainee_id:   null,
-    date:         new Date().toISOString().substr(0, 10),
-    morning_in:   '',
-    morning_out:  '',
-    afternoon_in: '',
-    afternoon_out:'',
+    trainee_id:  null,
+    date:        new Date().toISOString().substr(0, 10),
+    morning_in:  '',
+    morning_out: '',
 })
 
 const openAdd = () => {
@@ -56,14 +52,12 @@ const openAdd = () => {
 }
 
 const openEdit = (item) => {
-    isEdit.value   = true
+    isEdit.value    = true
     currentId.value = item.id
-    form.trainee_id   = item.trainee_id
-    form.date         = item.date
-    form.morning_in   = item.morning_in   ?? ''
-    form.morning_out  = item.morning_out  ?? ''
-    form.afternoon_in = item.afternoon_in ?? ''
-    form.afternoon_out= item.afternoon_out?? ''
+    form.trainee_id  = item.trainee_id
+    form.date        = item.date
+    form.morning_in  = item.morning_in  ? item.morning_in.slice(0, 5)  : ''
+    form.morning_out = item.morning_out ? item.morning_out.slice(0, 5) : ''
     showModal.value = true
 }
 
@@ -117,24 +111,12 @@ const deleteLog = (id) => {
                             <span class="text-sm text-gray-700">{{ formatDate(item.date) }}</span>
                         </template>
 
-                        <!-- Morning In -->
                         <template #cell-morning_in="{ item }">
                             <span class="text-sm text-gray-700">{{ formatTime(item.morning_in) }}</span>
                         </template>
 
-                        <!-- Morning Out -->
                         <template #cell-morning_out="{ item }">
                             <span class="text-sm text-gray-700">{{ formatTime(item.morning_out) }}</span>
-                        </template>
-
-                        <!-- Afternoon In -->
-                        <template #cell-afternoon_in="{ item }">
-                            <span class="text-sm text-gray-700">{{ formatTime(item.afternoon_in) }}</span>
-                        </template>
-
-                        <!-- Afternoon Out -->
-                        <template #cell-afternoon_out="{ item }">
-                            <span class="text-sm text-gray-700">{{ formatTime(item.afternoon_out) }}</span>
                         </template>
 
                         <!-- Hours -->
@@ -206,52 +188,20 @@ const deleteLog = (id) => {
                         </div>
                     </div>
 
-                    <!-- Morning -->
-                    <div class="mb-3">
-                        <label class="block text-xs font-black text-gray-400 uppercase tracking-widest mb-2">
-                            Morning
-                        </label>
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700">Time In</label>
-                                <input
-                                    v-model="form.morning_in"
-                                    type="time"
-                                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm"
-                                />
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700">Time Out</label>
-                                <input
-                                    v-model="form.morning_out"
-                                    type="time"
-                                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm"
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Afternoon -->
+                    <!-- Time In / Out -->
                     <div class="mb-6">
-                        <label class="block text-xs font-black text-gray-400 uppercase tracking-widest mb-2">
-                            Afternoon
-                        </label>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Time In</label>
-                                <input
-                                    v-model="form.afternoon_in"
-                                    type="time"
-                                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm"
-                                />
+                                <input v-model="form.morning_in" type="time"
+                                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm" />
+                                <div v-if="form.errors.morning_in" class="text-red-500 text-xs mt-1">{{ form.errors.morning_in }}</div>
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Time Out</label>
-                                <input
-                                    v-model="form.afternoon_out"
-                                    type="time"
-                                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm"
-                                />
+                                <input v-model="form.morning_out" type="time"
+                                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm" />
+                                <div v-if="form.errors.morning_out" class="text-red-500 text-xs mt-1">{{ form.errors.morning_out }}</div>
                             </div>
                         </div>
                     </div>
@@ -264,11 +214,8 @@ const deleteLog = (id) => {
                         >
                             Cancel
                         </button>
-                        <button
-                            type="submit"
-                            :disabled="form.processing"
-                            class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-60"
-                        >
+                        <button type="submit" :disabled="form.processing"
+                            class="px-4 py-2 bg-orange-500 text-white rounded-lg text-sm hover:bg-orange-600 disabled:opacity-60">
                             {{ isEdit ? 'Update Log' : 'Save Log' }}
                         </button>
                     </div>

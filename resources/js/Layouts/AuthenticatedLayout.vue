@@ -37,7 +37,7 @@ const sidebarOpen = ref(false)
             <nav class="mt-6 space-y-2 px-4">
 
                 <!-- Admmin Sidebar -->
-                <Link href="/dashboard"
+                <Link href="/Admin/dashboard"
                     v-if="$page.props.auth.can.includes('Admin Dashboard')"
                     class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
                     Dashboard
@@ -52,26 +52,25 @@ const sidebarOpen = ref(false)
                     class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
                     Trainee Task
                 </Link>
-
+                 <Link href="/admin/trainees"
+                    v-if="$page.props.auth.can.includes('Intern Request')"
+                    class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
+                    Trainees
+                </Link>
                 <Link href="/admin/dtr"
                     v-if="$page.props.auth.can.includes('Intern Date Time Records')"
                     class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
-                    DTR Report
-                </Link>
-                <Link href="/qr"
-                    v-if="$page.props.auth.can.includes('QR Code')"
-                    class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
-                    QR code
-                </Link>
-                <Link href="/admin/trainees"
-                    v-if="$page.props.auth.can.includes('Intern Request')"
-                    class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
-                    Intern
+                    Attendance 
                 </Link>
                 <Link href="/dtr/request/admin"
                     v-if="$page.props.auth.can.includes('Intern DRT Request')"
                     class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
                     DTR Request
+                </Link>
+                <Link href="/admin/qr"
+                    v-if="$page.props.auth.can.includes('QR Code')"
+                    class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
+                    QR code
                 </Link>
 
 
@@ -112,7 +111,7 @@ const sidebarOpen = ref(false)
                 <Link href="/supervisor/trainee/index"
                     v-if="$page.props.auth.can.includes('View Interns')"
                     class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
-                    Intern
+                    Trainees
                 </Link>
                 <Link href="/task/index"
                     v-if="$page.props.auth.can.includes('View Intern Tasks')"
@@ -122,7 +121,7 @@ const sidebarOpen = ref(false)
                 <Link href="/supervisordtr"
                     v-if="$page.props.auth.can.includes('View Intern DTR')"
                     class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
-                    DTR Record
+                    Attendance
                 </Link>
                 <Link href="/supervisor/dtr/requests"
                     v-if="$page.props.auth.can.includes('View Intern DTR Request')"

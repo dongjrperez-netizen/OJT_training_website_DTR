@@ -67,10 +67,8 @@ const initRow = (day) => {
     if (edits.value[day]) return
     const existing = getLog(day)
     edits.value[day] = {
-        morning_in:    existing?.morning_in?.slice(0, 5)    ?? '',
-        morning_out:   existing?.morning_out?.slice(0, 5)   ?? '',
-        afternoon_in:  existing?.afternoon_in?.slice(0, 5)  ?? '',
-        afternoon_out: existing?.afternoon_out?.slice(0, 5) ?? '',
+        morning_in:  existing?.morning_in?.slice(0, 5)  ?? '',
+        morning_out: existing?.morning_out?.slice(0, 5) ?? '',
     }
 }
 
@@ -100,11 +98,9 @@ const saveAll = () => {
         month:      selectedMonth.value,
         year:       selectedYear.value,
         entries:    entries.map(([day, data]) => ({
-            day:           parseInt(day),
-            morning_in:    data.morning_in    || null,
-            morning_out:   data.morning_out   || null,
-            afternoon_in:  data.afternoon_in  || null,
-            afternoon_out: data.afternoon_out || null,
+            day:         parseInt(day),
+            morning_in:  data.morning_in  || null,
+            morning_out: data.morning_out || null,
         })),
     }, {
         preserveScroll: true,
@@ -127,11 +123,9 @@ const formatTime = (timeStr) => {
 }
 
 const getStatus = (log) => {
-    if (log.afternoon_out) return { label: 'Complete', cls: 'bg-green-100 text-green-700'   }
-    if (log.afternoon_in)  return { label: 'PM In',    cls: 'bg-blue-100 text-blue-700'     }
-    if (log.morning_out)   return { label: 'Lunch',    cls: 'bg-yellow-100 text-yellow-700' }
-    if (log.morning_in)    return { label: 'AM In',    cls: 'bg-indigo-100 text-indigo-700' }
-    return                        { label: 'Absent',   cls: 'bg-gray-100 text-gray-500'     }
+    if (log.morning_out) return { label: 'Complete', cls: 'bg-green-100 text-green-700'   }
+    if (log.morning_in)  return { label: 'In',       cls: 'bg-orange-100 text-orange-700' }
+    return                      { label: 'Absent',   cls: 'bg-gray-100 text-gray-500'     }
 }
 </script>
 
@@ -196,18 +190,12 @@ const getStatus = (log) => {
                                 <table class="w-full text-sm border-collapse">
                                     <thead>
                                         <tr class="bg-gray-100">
-                                            <th rowspan="2" class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600 w-16">Days</th>
-                                            <th colspan="2" class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600">MORNING</th>
-                                            <th colspan="2" class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600">AFTERNOON</th>
-                                            <th rowspan="2" class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600 w-20">Hours</th>
-                                            <th rowspan="2" class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600 w-24">Status</th>
-                                            <th rowspan="2" class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600 w-20">Action</th>
-                                        </tr>
-                                        <tr class="bg-gray-50">
-                                            <th class="border border-gray-300 px-4 py-2 text-center font-semibold text-gray-500 w-32">IN</th>
-                                            <th class="border border-gray-300 px-4 py-2 text-center font-semibold text-gray-500 w-32">OUT</th>
-                                            <th class="border border-gray-300 px-4 py-2 text-center font-semibold text-gray-500 w-32">IN</th>
-                                            <th class="border border-gray-300 px-4 py-2 text-center font-semibold text-gray-500 w-32">OUT</th>
+                                            <th class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600 w-16">Day</th>
+                                            <th class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600">Time In</th>
+                                            <th class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600">Time Out</th>
+                                            <th class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600 w-20">Hours</th>
+                                            <th class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600 w-24">Status</th>
+                                            <th class="border border-gray-300 px-4 py-3 text-center font-bold text-gray-600 w-20">Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -233,12 +221,6 @@ const getStatus = (log) => {
                                                 <td class="border border-gray-200 px-2 py-2">
                                                     <input v-model="edits[day].morning_out" type="time" class="w-full text-sm border border-amber-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white"/>
                                                 </td>
-                                                <td class="border border-gray-200 px-2 py-2">
-                                                    <input v-model="edits[day].afternoon_in" type="time" class="w-full text-sm border border-amber-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white"/>
-                                                </td>
-                                                <td class="border border-gray-200 px-2 py-2">
-                                                    <input v-model="edits[day].afternoon_out" type="time" class="w-full text-sm border border-amber-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white"/>
-                                                </td>
                                                 <td class="border border-gray-200 px-2 py-2 text-center text-gray-400 text-xs">—</td>
                                                 <td class="border border-gray-200 px-2 py-2 text-center">
                                                     <span class="text-[10px] bg-amber-100 text-amber-700 font-bold px-2 py-0.5 rounded-full uppercase">Editing</span>
@@ -252,8 +234,6 @@ const getStatus = (log) => {
                                             <template v-else-if="isSaved(day)">
                                                 <td class="border border-gray-200 px-4 py-2 text-center text-gray-700">{{ formatTime(getLog(day).morning_in) }}</td>
                                                 <td class="border border-gray-200 px-4 py-2 text-center text-gray-700">{{ formatTime(getLog(day).morning_out) }}</td>
-                                                <td class="border border-gray-200 px-4 py-2 text-center text-gray-700">{{ formatTime(getLog(day).afternoon_in) }}</td>
-                                                <td class="border border-gray-200 px-4 py-2 text-center text-gray-700">{{ formatTime(getLog(day).afternoon_out) }}</td>
                                                 <td class="border border-gray-200 px-4 py-2 text-center font-semibold" :class="getLog(day).hours ? 'text-green-700' : 'text-gray-400'">
                                                     {{ getLog(day).hours ? getLog(day).hours + 'h' : '—' }}
                                                 </td>
@@ -269,7 +249,7 @@ const getStatus = (log) => {
 
                                             <!-- EMPTY -->
                                             <template v-else>
-                                                <td v-for="i in 5" :key="i" class="border border-gray-200 px-4 py-2 text-center text-gray-300">—</td>
+                                                <td v-for="i in 3" :key="i" class="border border-gray-200 px-4 py-2 text-center text-gray-300">—</td>
                                                 <td class="border border-gray-200 px-4 py-2 text-center text-gray-300">—</td>
                                                 <td class="border border-gray-200 px-4 py-2 text-center">
                                                     <button @click="initRow(day)" class="text-xs text-gray-400 hover:text-blue-500 font-semibold">+ Add</button>

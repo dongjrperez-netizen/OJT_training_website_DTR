@@ -11,21 +11,21 @@ use App\Http\Controllers\PrivilegeController;
 use App\Http\Controllers\SupervisorDashboardController;
 use App\Http\Controllers\TraineeController;
 use App\Http\Controllers\TraineesDashboardController;
-use App\Http\Controllers\DTRController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\TraineeTaskController;
 use App\Http\Controllers\MyTaskController;
 use App\Http\Controllers\MyLogController;
-use App\Http\Controllers\QrSessionController;
 use App\Http\Controllers\TimeLogController;
 use App\Http\Controllers\TraineeSettings;
-use App\Http\Controllers\AdminSettingController;
-use App\Http\Controllers\AdminDashboard;
 use App\Http\Controllers\DtrDownloadRequestController;
 use Illuminate\Http\Request;
 
+use App\Http\Controllers\Admin\AdminDashboard;
 use App\Http\Controllers\Admin\AdminTaskController;
 use App\Http\Controllers\Admin\AdminTraineeController;
+use App\Http\Controllers\Admin\AdminSettingController;
+use App\Http\Controllers\Admin\QrSessionController;
+use App\Http\Controllers\Admin\DTRController;
 
 use App\Http\Controllers\Supervisor\SupervisorTraineeDtrController;
 use App\Http\Controllers\Supervisor\SupervisorTaskController;
@@ -59,10 +59,6 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::middleware(['auth'])->group(function (){
-    Route::get('/dashboard', [AdminDashboard::class, 'index'])->name('dashboard');
-
-});
 Route::middleware(['auth'])->group(function () {
       Route::resource('roles', RolesController::class);
 });
@@ -103,6 +99,9 @@ Route::middleware('auth')->group(function () {
 
 // Admin Routes
 Route::middleware(['auth'])->group(function () {
+     
+    Route::get('/Admin/dashboard', [AdminDashboard::class, 'index'])->name('dashboard');
+
     Route::get('/task/index/admin',        [AdminTaskController::class, 'index'])->name('task.index-admin');
     Route::get('/admin/tasks/{id}', [AdminTaskController::class, 'show'])->name('admin.tasks.show');
 
@@ -131,6 +130,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/supervisor/dtr/requests', [DtrDownloadRequestController::class, 'DtrRequestSupervisor'])->name('supervisor.dtr.request.index');
     Route::patch('/dtr/requests/{dtrDownloadRequest}/approve', [DtrDownloadRequestController::class, 'adminApprove'])->name('dtr.request.approve');
     Route::patch('/dtr/requests/{dtrDownloadRequest}/reject',  [DtrDownloadRequestController::class, 'adminReject'])->name('dtr.request.reject');
+
+    Route::get('/admin/qr', [QrSessionController::class, 'index'])->name('qr.index');
+    Route::post('/admin/qr/generate', [QrSessionController::class, 'generate'])->name('qr.generate');
+    Route::get('/admin/qr/print', [QrSessionController::class, 'print'])->name('qr.print');
 });
 
 
@@ -144,13 +147,6 @@ Route::middleware('auth')->group(function () {
     //   Route::get('/trainee/{trainee}', [TraineeController::class, 'show'])->name('trainee.show');
       Route::post('/trainees/assign-supervisor', [TraineeController::class, 'assignSupervisor'])->name('trainee.assign-supervisor');
       Route::post('/trainee/create-account', [TraineeController::class, 'createAccount'])->name('trainee.create-account');
-});
-
-
-Route::middleware('auth')->group(function () {
-    Route::get('/qr', [QrSessionController::class, 'index'])->name('qr.index');
-    Route::post('/qr/generate', [QrSessionController::class, 'generate'])->name('qr.generate');
-    Route::get('/qr/print', [QrSessionController::class, 'print'])->name('qr.print');
 });
 
 

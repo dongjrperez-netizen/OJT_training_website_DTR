@@ -12,6 +12,7 @@ class TimeLog extends Model
         'trainee_id',
         'qr_session_id',
         'date',
+        'status',
         'morning_in',
         'morning_out',
         'afternoon_in',

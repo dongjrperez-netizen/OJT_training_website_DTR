@@ -21,6 +21,7 @@ class TimeLogController extends Controller
     {
         $qrSession = QrSession::where('token', $token)
             ->where('is_active', true)
+            ->where(fn($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>=', now()))
             ->first();
 
         if (!$qrSession) {
@@ -68,15 +69,18 @@ class TimeLogController extends Controller
 
         // Clamp only for Time In: if scan is before scheduled time_in, record time_in
         $recordedIn = $now < $timeIn ? $timeIn : $now;
+        $status     = $now > $timeIn ? 'late' : 'on_time';
 
         if (!$log) {
             TimeLog::create([
                 'trainee_id'    => $trainee->id,
                 'qr_session_id' => $qrSession->id,
                 'date'          => today(),
+                'status'        => $status,
                 'morning_in'    => $recordedIn,
             ]);
-            return response()->json(['message' => 'Time In recorded!', 'status' => 'success']);
+            $msg = $status === 'late' ? 'Time In recorded! (Late)' : 'Time In recorded!';
+            return response()->json(['message' => $msg, 'status' => 'success']);
         }
 
         if (!$log->morning_out) {
@@ -103,6 +107,26 @@ class TimeLogController extends Controller
         return (int) round($earthRadius * $c);
     }
 
+    private function computeMinutes(string $in, string $out): int
+    {
+        $inTime  = strtotime($in);
+        $outTime = strtotime($out);
+        if (!$inTime || !$outTime || $outTime <= $inTime) return 0;
+
+        $minutes = ($outTime - $inTime) / 60;
+
+        // Deduct 1-hour lunch break (12:00 - 13:00) if the shift spans it
+        $lunchStart = strtotime('12:00:00');
+        $lunchEnd   = strtotime('13:00:00');
+        if ($inTime < $lunchEnd && $outTime > $lunchStart) {
+            $overlapStart = max($inTime, $lunchStart);
+            $overlapEnd   = min($outTime, $lunchEnd);
+            $minutes -= ($overlapEnd - $overlapStart) / 60;
+        }
+
+        return (int) max($minutes, 0);
+    }
+
     private function recalculateHours(int $traineeId): void
     {
         $logs = TimeLog::where('trainee_id', $traineeId)
@@ -113,11 +137,7 @@ class TimeLogController extends Controller
         $totalMinutes = 0;
 
         foreach ($logs as $log) {
-            $in  = strtotime($log->morning_in);
-            $out = strtotime($log->morning_out);
-            if ($in && $out && $out > $in) {
-                $totalMinutes += ($out - $in) / 60;
-            }
+            $totalMinutes += $this->computeMinutes($log->morning_in, $log->morning_out);
         }
 
         $totalHours   = round($totalMinutes / 60, 2);

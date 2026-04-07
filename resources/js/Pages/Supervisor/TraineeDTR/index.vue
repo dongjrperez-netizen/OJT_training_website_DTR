@@ -9,13 +9,11 @@ const props = defineProps({
 })
 
 const columns = [
-    { key: 'student_name',  label: 'Intern' },
-    { key: 'date',          label: 'Date' },
-    { key: 'morning_in',    label: 'Morning In' },
-    { key: 'morning_out',   label: 'Morning Out' },
-    { key: 'afternoon_in',  label: 'Afternoon In' },
-    { key: 'afternoon_out', label: 'Afternoon Out' },
-    { key: 'hours',         label: 'Hours' },
+    { key: 'student_name', label: 'Intern' },
+    { key: 'date',         label: 'Date'   },
+    { key: 'morning_in',   label: 'In'     },
+    { key: 'morning_out',  label: 'Out'    },
+    { key: 'hours',        label: 'Hours'  },
 ]
 
 const formatTime = (timeStr) => {
@@ -74,14 +72,6 @@ const formatDate = (dateStr) => {
 
                         <template #cell-morning_out="{ item }">
                             <span class="text-sm text-gray-700">{{ formatTime(item.morning_out) }}</span>
-                        </template>
-
-                        <template #cell-afternoon_in="{ item }">
-                            <span class="text-sm text-gray-700">{{ formatTime(item.afternoon_in) }}</span>
-                        </template>
-
-                        <template #cell-afternoon_out="{ item }">
-                            <span class="text-sm text-gray-700">{{ formatTime(item.afternoon_out) }}</span>
                         </template>
 
                         <template #cell-hours="{ item }">
