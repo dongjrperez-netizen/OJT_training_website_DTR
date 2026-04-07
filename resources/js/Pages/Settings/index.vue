@@ -9,18 +9,33 @@ const props = defineProps({
 });
 
 const form = useForm({
-    morning_in:    '',
-    morning_out:   '',
-    afternoon_in:  '',
-    afternoon_out: '',
+    time_in:  '',
+    time_out: '',
 });
+
+const showModal   = ref(false)
+const modalMessage = ref('')
 
 const submit = () => {
     form.post(route('settingsadmin.store'), {
         preserveScroll: true,
-        onSuccess: () => form.reset(),
-    });
-};
+        onSuccess: () => {
+            form.reset()
+            modalMessage.value = 'Schedule has been updated successfully.'
+            showModal.value = true
+        },
+    })
+}
+
+const submitLocation = () => {
+    locationForm.post(route('settings.office-location.store'), {
+        preserveScroll: true,
+        onSuccess: () => {
+            modalMessage.value = 'Office location has been saved successfully.'
+            showModal.value = true
+        },
+    })
+}
 
 const searchQuery   = ref('')
 const searchResults = ref([])
@@ -202,11 +217,7 @@ const useMyLocation = () => {
     )
 }
 
-const submitLocation = () => {
-    locationForm.post(route('settings.office-location.store'), {
-        preserveScroll: true,
-    })
-}
+
 
 onMounted(() => initMap())
 </script>
@@ -227,24 +238,18 @@ onMounted(() => initMap())
                     <h3 class="text-lg font-bold text-gray-900 mb-4">Set Default Schedule</h3>
                     <form @submit.prevent="submit" class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                            <label class="block text-xs font-bold text-gray-500 uppercase">Morning In</label>
-                            <input v-model="form.morning_in" type="time" class="mt-1 w-full border-gray-300 rounded-xl" required />
+                            <label class="block text-xs font-bold text-gray-500 uppercase">Time In</label>
+                            <input v-model="form.time_in" type="time" class="mt-1 w-full border-gray-300 rounded-xl" required />
+                            <p v-if="form.errors.time_in" class="text-red-500 text-xs mt-1">{{ form.errors.time_in }}</p>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-gray-500 uppercase">Morning Out</label>
-                            <input v-model="form.morning_out" type="time" class="mt-1 w-full border-gray-300 rounded-xl" required />
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-gray-500 uppercase">Afternoon In</label>
-                            <input v-model="form.afternoon_in" type="time" class="mt-1 w-full border-gray-300 rounded-xl" required />
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-gray-500 uppercase">Afternoon Out</label>
-                            <input v-model="form.afternoon_out" type="time" class="mt-1 w-full border-gray-300 rounded-xl" required />
+                            <label class="block text-xs font-bold text-gray-500 uppercase">Time Out</label>
+                            <input v-model="form.time_out" type="time" class="mt-1 w-full border-gray-300 rounded-xl" required />
+                            <p v-if="form.errors.time_out" class="text-red-500 text-xs mt-1">{{ form.errors.time_out }}</p>
                         </div>
                         <div class="md:col-span-2">
                             <button type="submit" :disabled="form.processing"
-                                class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-xl transition disabled:opacity-50">
+                                class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-6 rounded-xl transition disabled:opacity-50">
                                 {{ form.processing ? 'Saving...' : 'Update Schedule' }}
                             </button>
                         </div>
@@ -256,22 +261,14 @@ onMounted(() => initMap())
                     <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
                         <h3 class="text-sm font-bold text-gray-700 uppercase">Current Active Schedule</h3>
                     </div>
-                    <div v-if="ojttimelogs" class="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div v-if="ojttimelogs" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div class="space-y-1">
-                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Morning Shift</p>
-                            <p class="text-lg font-black text-gray-900">
-                                {{ formatTime(ojttimelogs.morning_in) }} — {{ formatTime(ojttimelogs.morning_out) }}
-                            </p>
+                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Time In</p>
+                            <p class="text-lg font-black text-gray-900">{{ formatTime(ojttimelogs.time_in) }}</p>
                         </div>
                         <div class="space-y-1">
-                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Afternoon Shift</p>
-                            <p class="text-lg font-black text-gray-900">
-                                {{ formatTime(ojttimelogs.afternoon_in) }} — {{ formatTime(ojttimelogs.afternoon_out) }}
-                            </p>
-                        </div>
-                        <div class="space-y-1">
-                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Last Updated</p>
-                            <p class="text-sm font-medium text-gray-600">{{ formatDate(ojttimelogs.created_at) }}</p>
+                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Time Out</p>
+                            <p class="text-lg font-black text-gray-900">{{ formatTime(ojttimelogs.time_out) }}</p>
                         </div>
                     </div>
                     <div v-else class="p-10 text-center text-gray-400 italic">
@@ -416,4 +413,23 @@ onMounted(() => initMap())
             </div>
         </div>
     </AuthenticatedLayout>
+
+    <!-- Success Modal -->
+    <Teleport to="body">
+        <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+            <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-8 text-center">
+                <div class="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-5">
+                    <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+                <h2 class="text-xl font-extrabold text-gray-900 mb-2">Saved!</h2>
+                <p class="text-gray-500 text-sm mb-6">{{ modalMessage }}</p>
+                <button @click="showModal = false"
+                    class="w-full py-3 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl transition active:scale-95">
+                    OK
+                </button>
+            </div>
+        </div>
+    </Teleport>
 </template>

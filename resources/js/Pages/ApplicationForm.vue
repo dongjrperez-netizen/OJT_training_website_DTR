@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import InputError from '@/Components/InputError.vue';
@@ -20,7 +20,13 @@ const props = defineProps({
             'Other',
         ],
     },
+    success: {
+        type: Boolean,
+        default: false,
+    },
 });
+
+const showSuccessModal = ref(props.success)
 
 const currentStep = ref(1);
 const totalSteps = 4;
@@ -53,28 +59,76 @@ const form = useForm({
     password_confirmation: '',
 });
 
-const stepErrors = computed(() => {
-    switch (currentStep.value) {
-        case 1: return [form.errors.dept_id];
-        case 2: return [form.errors.first_name, form.errors.last_name, form.errors.phone, form.errors.gender];
-        case 3: return [form.errors.school, form.errors.school_id, form.errors.course, form.errors.ojt_hours];
-        case 4: return [form.errors.address, form.errors.email, form.errors.password, form.errors.password_confirmation];
-        default: return [];
+const stepErrors = ref({
+    dept_id: '',
+    first_name: '',
+    last_name: '',
+    phone: '',
+    gender: '',
+    school: '',
+    school_id: '',
+    course: '',
+    ojt_hours: '',
+    address: '',
+    email: '',
+    password: '',
+    password_confirmation: '',
+})
+
+const validateStep = () => {
+    // clear current step errors
+    const clear = (...fields) => fields.forEach(f => stepErrors.value[f] = '')
+    const set   = (f, msg) => stepErrors.value[f] = msg
+    let valid = true
+
+    if (currentStep.value === 1) {
+        clear('dept_id')
+        if (!form.dept_id) { set('dept_id', 'Please select a department.'); valid = false }
     }
-});
+
+    if (currentStep.value === 2) {
+        clear('first_name', 'last_name', 'phone', 'gender')
+        if (!form.first_name.trim())  { set('first_name', 'First name is required.'); valid = false }
+        if (!form.last_name.trim())   { set('last_name',  'Last name is required.');  valid = false }
+        if (!form.phone.trim())       { set('phone',      'Phone number is required.'); valid = false }
+        if (!form.gender)             { set('gender',     'Please select a gender.'); valid = false }
+    }
+
+    if (currentStep.value === 3) {
+        clear('school', 'school_id', 'course', 'ojt_hours')
+        if (!form.school)             { set('school',     'Please select your school.'); valid = false }
+        if (!form.school_id.trim())   { set('school_id',  'School ID is required.'); valid = false }
+        if (!form.course.trim())      { set('course',     'Course is required.'); valid = false }
+        if (!form.ojt_hours)          { set('ojt_hours',  'OJT hours is required.'); valid = false }
+        else if (form.ojt_hours < 1)  { set('ojt_hours',  'OJT hours must be at least 1.'); valid = false }
+    }
+
+    if (currentStep.value === 4) {
+        clear('address', 'email', 'password', 'password_confirmation')
+        if (!form.address.trim())     { set('address',  'Address is required.'); valid = false }
+        if (!form.email.trim())       { set('email',    'Email is required.'); valid = false }
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) { set('email', 'Please enter a valid email.'); valid = false }
+        if (!form.password)           { set('password', 'Password is required.'); valid = false }
+        else if (form.password.length < 8) { set('password', 'Password must be at least 8 characters.'); valid = false }
+        if (!form.password_confirmation)   { set('password_confirmation', 'Please confirm your password.'); valid = false }
+        else if (form.password !== form.password_confirmation) { set('password_confirmation', 'Passwords do not match.'); valid = false }
+    }
+
+    return valid
+}
 
 function next() {
-    if (currentStep.value < totalSteps) currentStep.value++;
+    if (!validateStep()) return
+    if (currentStep.value < totalSteps) currentStep.value++
 }
 function back() {
-    if (currentStep.value > 1) currentStep.value--;
+    if (currentStep.value > 1) currentStep.value--
 }
 function submit() {
-    console.log('Submit clicked', form.data());
+    if (!validateStep()) return
     form.post(route('application.store'), {
-        onSuccess: () => console.log('Success'),
         onError: (errors) => console.log('Errors:', errors)
-    });
+    })
 }
 </script>
 
@@ -222,7 +276,7 @@ function submit() {
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                 </svg>
                             </div>
-                            <InputError :message="form.errors.dept_id" class="mt-1.5" />
+                            <InputError :message="stepErrors.dept_id" class="mt-1.5" />
                         </div>
                     </div>
 
@@ -238,7 +292,7 @@ function submit() {
                                     class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
                                     required
                                 />
-                                <InputError :message="form.errors.first_name" class="mt-1.5" />
+                                <InputError :message="stepErrors.first_name" class="mt-1.5" />
                             </div>
                             <div>
                                 <label class="block text-sm font-semibold text-gray-700 mb-1.5">Last Name <span class="text-orange-500">*</span></label>
@@ -249,7 +303,7 @@ function submit() {
                                     class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
                                     required
                                 />
-                                <InputError :message="form.errors.last_name" class="mt-1.5" />
+                                <InputError :message="stepErrors.last_name" class="mt-1.5" />
                             </div>
                         </div>
                         <div>
@@ -270,7 +324,7 @@ function submit() {
                                 class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
                                 required
                             />
-                            <InputError :message="form.errors.phone" class="mt-1.5" />
+                            <InputError :message="stepErrors.phone" class="mt-1.5" />
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-1.5">Gender <span class="text-orange-500">*</span></label>
@@ -284,7 +338,7 @@ function submit() {
                                     Female
                                 </label>
                             </div>
-                            <InputError :message="form.errors.gender" class="mt-1.5" />
+                            <InputError :message="stepErrors.gender" class="mt-1.5" />
                         </div>
                     </div>
 
@@ -305,7 +359,7 @@ function submit() {
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                                 </svg>
                             </div>
-                            <InputError :message="form.errors.school" class="mt-1.5" />
+                            <InputError :message="stepErrors.school" class="mt-1.5" />
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-1.5">School ID <span class="text-orange-500">*</span></label>
@@ -316,7 +370,7 @@ function submit() {
                                 class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
                                 required
                             />
-                            <InputError :message="form.errors.school_id" class="mt-1.5" />
+                            <InputError :message="stepErrors.school_id" class="mt-1.5" />
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-1.5">Course <span class="text-orange-500">*</span></label>
@@ -327,7 +381,7 @@ function submit() {
                                 class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
                                 required
                             />
-                            <InputError :message="form.errors.course" class="mt-1.5" />
+                            <InputError :message="stepErrors.course" class="mt-1.5" />
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-1.5">OJT Working Hours <span class="text-orange-500">*</span></label>
@@ -339,7 +393,7 @@ function submit() {
                                 class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
                                 required
                             />
-                            <InputError :message="form.errors.ojt_hours" class="mt-1.5" />
+                            <InputError :message="stepErrors.ojt_hours" class="mt-1.5" />
                         </div>
                     </div>
 
@@ -354,7 +408,7 @@ function submit() {
                                 class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition resize-none"
                                 required
                             ></textarea>
-                            <InputError :message="form.errors.address" class="mt-1.5" />
+                            <InputError :message="stepErrors.address" class="mt-1.5" />
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-1.5">Email <span class="text-orange-500">*</span></label>
@@ -366,7 +420,7 @@ function submit() {
                                 required
                             />
                             <p class="mt-1 text-xs text-gray-400">We'll use this for your account login</p>
-                            <InputError :message="form.errors.email" class="mt-1.5" />
+                            <InputError :message="stepErrors.email" class="mt-1.5" />
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-1.5">Password <span class="text-orange-500">*</span></label>
@@ -378,7 +432,7 @@ function submit() {
                                 required
                             />
                             <p class="mt-1 text-xs text-gray-400">Must be at least 8 characters long</p>
-                            <InputError :message="form.errors.password" class="mt-1.5" />
+                            <InputError :message="stepErrors.password" class="mt-1.5" />
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-1.5">Confirm Password <span class="text-orange-500">*</span></label>
@@ -389,7 +443,7 @@ function submit() {
                                 class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
                                 required
                             />
-                            <InputError :message="form.errors.password_confirmation" class="mt-1.5" />
+                            <InputError :message="stepErrors.password_confirmation" class="mt-1.5" />
                         </div>
                     </div>
 
@@ -431,4 +485,30 @@ function submit() {
             </div>
         </main>
     </div>
+
+    <!-- Success Modal -->
+    <Teleport to="body">
+        <div v-if="showSuccessModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+            <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-8 text-center">
+                <!-- Icon -->
+                <div class="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-5">
+                    <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+
+                <h2 class="text-2xl font-extrabold text-gray-900 mb-2">Application Submitted!</h2>
+                <p class="text-gray-500 text-sm leading-relaxed mb-6">
+                    Your application has been received. Please wait for the admin to review and approve your account. We'll notify you once it's ready.
+                </p>
+
+                <Link
+                    :href="route('welcome')"
+                    class="block w-full py-3 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl transition active:scale-95"
+                >
+                    Back to Home
+                </Link>
+            </div>
+        </div>
+    </Teleport>
 </template>

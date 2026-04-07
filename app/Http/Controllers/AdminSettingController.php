@@ -19,21 +19,17 @@ class AdminSettingController extends Controller
 
     public function store(Request $request) { 
         $validated = $request->validate([
-            'morning_in'    => 'required',
-            'morning_out'   => 'required',
-            'afternoon_in'  => 'required',
-            'afternoon_out' => 'required',
+            'time_in'  => 'required',
+            'time_out' => 'required',
         ]);
 
         OjtTimeLogs::create([
-            'user_id'       => Auth::id(),
-            'morning_in'    => $request->morning_in,
-            'morning_out'   => $request->morning_out,
-            'afternoon_in'  => $request->afternoon_in,
-            'afternoon_out' => $request->afternoon_out,
+            'user_id'  => Auth::id(),
+            'time_in'  => $validated['time_in'],
+            'time_out' => $validated['time_out'],
         ]);
 
-        return redirect()->back()->with('message', 'Time settings updated successfully!');
+        return redirect()->back()->with('message', 'Schedule updated successfully!');
     }
 
     public function storeOfficeLocation(Request $request)

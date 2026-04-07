@@ -83,12 +83,12 @@ const deletePrivilege = (id) => {
                         :items="items.data"
                         :show-search="true"
                     >
-                        <template #headerAction>
+                        <!-- <template #headerAction>
                             <button @click="openAdd"
                                 class="px-4 py-2 bg-blue-600 text-white text-xs rounded-lg hover:bg-blue-700">
                                 Add Privilege
                             </button>
-                        </template>
+                        </template> -->
 
                         <!-- Role badge -->
                         <template #cell-role="{ item }">

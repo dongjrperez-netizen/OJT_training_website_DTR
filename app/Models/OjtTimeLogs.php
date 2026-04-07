@@ -11,10 +11,11 @@ class OjtTimeLogs extends Model
 
     protected $fillable = [
         'user_id',
+        'time_in',
+        'time_out',
         'morning_in',
         'morning_out',
         'afternoon_in',
         'afternoon_out',
-
     ];
 }

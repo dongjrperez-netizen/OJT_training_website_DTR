@@ -200,10 +200,8 @@ onUnmounted(() => stopScanner())
                     <p class="text-xs font-black text-gray-400 uppercase tracking-widest mb-3">Scan Order</p>
                     <div class="space-y-2">
                         <div v-for="(step, i) in [
-                            { label: '1st scan — Morning In',    dot: 'bg-green-500' },
-                            { label: '2nd scan — Morning Out',   dot: 'bg-yellow-500' },
-                            { label: '3rd scan — Afternoon In',  dot: 'bg-blue-500' },
-                            { label: '4th scan — Afternoon Out', dot: 'bg-orange-500' },
+                            { label: '1st scan — Time In',  dot: 'bg-green-500' },
+                            { label: '2nd scan — Time Out', dot: 'bg-orange-500' },
                         ]" :key="i" class="flex items-center gap-2">
                             <div :class="step.dot" class="w-2 h-2 rounded-full flex-shrink-0"></div>
                             <p class="text-xs text-gray-600">{{ step.label }}</p>

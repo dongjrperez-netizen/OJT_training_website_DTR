@@ -51,51 +51,38 @@ class TimeLogController extends Controller
         $trainee       = auth('trainee')->user();
         $adminSettings = OjtTimeLogs::latest()->first();
 
-        $schedule = [
-            'morning_in'    => $adminSettings->morning_in    ?? '07:00:00',
-            'morning_out'   => $adminSettings->morning_out   ?? '12:00:00',
-            'afternoon_in'  => $adminSettings->afternoon_in  ?? '13:00:00',
-            'afternoon_out' => $adminSettings->afternoon_out ?? '18:00:00',
-        ];
+        $timeIn  = $adminSettings->time_in  ?? '08:00:00';
+        $timeOut = $adminSettings->time_out  ?? '17:00:00';
+
+        $now = now()->format('H:i:s');
 
         $log = TimeLog::where('trainee_id', $trainee->id)
             ->whereDate('date', today())
             ->first();
 
-        if ($log && $log->afternoon_out) {
+        if ($log && $log->morning_out) {
             return response()->json([
                 'message' => 'You have already completed attendance for today.',
             ], 200);
         }
 
-        $clamp = fn($field) => now()->format('H:i:s') < $schedule[$field]
-            ? $schedule[$field]
-            : now()->format('H:i:s');
+        // Clamp only for Time In: if scan is before scheduled time_in, record time_in
+        $recordedIn = $now < $timeIn ? $timeIn : $now;
 
         if (!$log) {
             TimeLog::create([
                 'trainee_id'    => $trainee->id,
                 'qr_session_id' => $qrSession->id,
                 'date'          => today(),
-                'morning_in'    => $clamp('morning_in'),
+                'morning_in'    => $recordedIn,
             ]);
-            return response()->json(['message' => 'Morning In recorded!', 'status' => 'success']);
+            return response()->json(['message' => 'Time In recorded!', 'status' => 'success']);
         }
 
         if (!$log->morning_out) {
-            $log->update(['morning_out' => $clamp('morning_out')]);
-            return response()->json(['message' => 'Morning Out recorded!', 'status' => 'success']);
-        }
-
-        if (!$log->afternoon_in) {
-            $log->update(['afternoon_in' => $clamp('afternoon_in')]);
-            return response()->json(['message' => 'Afternoon In recorded!', 'status' => 'success']);
-        }
-
-        if (!$log->afternoon_out) {
-            $log->update(['afternoon_out' => $clamp('afternoon_out')]);
+            $log->update(['morning_out' => $now]);
             $this->recalculateHours($trainee->id);
-            return response()->json(['message' => 'Afternoon Out recorded!', 'status' => 'success']);
+            return response()->json(['message' => 'Time Out recorded!', 'status' => 'success']);
         }
 
         return response()->json(['message' => 'Attendance already completed for today.', 'status' => 'success']);
@@ -126,17 +113,10 @@ class TimeLogController extends Controller
         $totalMinutes = 0;
 
         foreach ($logs as $log) {
-            $morningIn  = strtotime($log->morning_in);
-            $morningOut = strtotime($log->morning_out);
-            if ($morningIn && $morningOut && $morningOut > $morningIn) {
-                $totalMinutes += ($morningOut - $morningIn) / 60;
-            }
-            if ($log->afternoon_in && $log->afternoon_out) {
-                $afternoonIn  = strtotime($log->afternoon_in);
-                $afternoonOut = strtotime($log->afternoon_out);
-                if ($afternoonIn && $afternoonOut && $afternoonOut > $afternoonIn) {
-                    $totalMinutes += ($afternoonOut - $afternoonIn) / 60;
-                }
+            $in  = strtotime($log->morning_in);
+            $out = strtotime($log->morning_out);
+            if ($in && $out && $out > $in) {
+                $totalMinutes += ($out - $in) / 60;
             }
         }
 

@@ -18,7 +18,8 @@ class ApplicationController extends Controller
     {
         $departments = Department::all(['id', 'name']);
         return Inertia::render('ApplicationForm', [
-            'departments' => $departments
+            'departments' => $departments,
+            'success'     => session('success', false),
         ]);
     }
 
@@ -70,7 +71,7 @@ class ApplicationController extends Controller
                 // 1. Admin approves and assigns, OR
                 // 2. Supervisor accepts the trainee
 
-                return redirect()->route('welcome')->with('success', 'Application submitted successfully!');
+                return redirect()->route('application.index')->with('success', true);
             });
         } catch (\Exception $e) {
             Log::error('Application submission failed', [
