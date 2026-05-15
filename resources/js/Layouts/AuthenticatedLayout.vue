@@ -53,12 +53,12 @@ const sidebarOpen = ref(false)
                     Trainee Task
                 </Link>
                  <Link href="/admin/trainees"
-                    v-if="$page.props.auth.can.includes('Intern Request')"
+                    v-if="$page.props.auth.can.includes('Trainees')"
                     class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
                     Trainees
                 </Link>
                 <Link href="/admin/dtr"
-                    v-if="$page.props.auth.can.includes('Intern Date Time Records')"
+                    v-if="$page.props.auth.can.includes('Attendance')"
                     class="block px-4 py-2 rounded hover:bg-orange-500 hover:text-white transition-colors">
                     Attendance 
                 </Link>

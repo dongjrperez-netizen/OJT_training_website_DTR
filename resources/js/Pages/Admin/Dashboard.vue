@@ -116,10 +116,8 @@ onMounted(() => generateQr())
                                 <thead class="bg-gray-50 text-gray-400 text-[10px] uppercase font-bold tracking-widest">
                                     <tr>
                                         <th class="px-5 py-3">Trainee</th>
-                                        <th class="px-5 py-3">AM In</th>
-                                        <th class="px-5 py-3">AM Out</th>
-                                        <th class="px-5 py-3">PM In</th>
-                                        <th class="px-5 py-3">PM Out</th>
+                                        <th class="px-5 py-3">Time In</th>
+                                        <th class="px-5 py-3">Time Out</th>
                                         <th class="px-5 py-3 text-right">Status</th>
                                     </tr>
                                 </thead>
@@ -129,21 +127,25 @@ onMounted(() => generateQr())
                                         <td class="px-5 py-3.5 font-semibold text-gray-800">{{ log.name }}</td>
                                         <td class="px-5 py-3.5 text-gray-500">{{ formatTime(log.morning_in) }}</td>
                                         <td class="px-5 py-3.5 text-gray-500">{{ formatTime(log.morning_out) }}</td>
-                                        <td class="px-5 py-3.5 text-gray-500">{{ formatTime(log.afternoon_in) }}</td>
-                                        <td class="px-5 py-3.5 text-gray-500">{{ formatTime(log.afternoon_out) }}</td>
                                         <td class="px-5 py-3.5 text-right">
-                                            <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase"
-                                                :class="log.afternoon_out
-                                                    ? 'bg-green-50 text-green-600'
-                                                    : log.morning_in
-                                                        ? 'bg-blue-50 text-blue-600'
-                                                        : 'bg-gray-50 text-gray-400'">
-                                                {{ log.afternoon_out ? 'Complete' : log.morning_in ? 'In Progress' : 'Absent' }}
-                                            </span>
+                                            <div class="flex items-center justify-end gap-1">
+                                                <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase"
+                                                    :class="log.morning_out
+                                                        ? 'bg-green-50 text-green-600'
+                                                        : log.morning_in
+                                                            ? 'bg-orange-50 text-orange-600'
+                                                            : 'bg-gray-50 text-gray-400'">
+                                                    {{ log.morning_out ? 'Complete' : log.morning_in ? 'In' : 'Absent' }}
+                                                </span>
+                                                <span v-if="log.attendance_status === 'late'"
+                                                    class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-red-50 text-red-500">
+                                                    Late
+                                                </span>
+                                            </div>
                                         </td>
                                     </tr>
                                     <tr v-if="!dailyAttendance.length">
-                                        <td colspan="6" class="px-5 py-10 text-center text-sm text-gray-400">
+                                        <td colspan="4" class="px-5 py-10 text-center text-sm text-gray-400">
                                             No attendance recorded today
                                         </td>
                                     </tr>

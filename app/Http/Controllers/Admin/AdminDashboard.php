@@ -96,11 +96,10 @@ class AdminDashboard extends Controller
             ->get()
             ->filter(fn($log) => $log->trainee !== null)
             ->map(fn($log) => [
-                'name'          => trim("{$log->trainee->first_name} {$log->trainee->middle_name} {$log->trainee->last_name}"),
-                'morning_in'    => $log->morning_in,
-                'morning_out'   => $log->morning_out,
-                'afternoon_in'  => $log->afternoon_in,
-                'afternoon_out' => $log->afternoon_out,
+                'name'               => trim("{$log->trainee->first_name} {$log->trainee->middle_name} {$log->trainee->last_name}"),
+                'morning_in'         => $log->morning_in,
+                'morning_out'        => $log->morning_out,
+                'attendance_status'  => $log->status,
             ])
             ->values();
 

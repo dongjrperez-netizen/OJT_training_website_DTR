@@ -49,8 +49,8 @@ class RolesController extends Controller
     public function edit(Role $role)
     {
         return Inertia::render('Roles/edit', [
-            'role' => $role->load('privileges'),
-            'privileges' => Privilege::all()
+            'role'       => $role->load('privileges'),
+            'privileges' => Privilege::where('role', strtolower($role->name))->get(),
         ]);
     }
 

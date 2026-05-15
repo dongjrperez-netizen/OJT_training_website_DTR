@@ -127,7 +127,30 @@ function back() {
 function submit() {
     if (!validateStep()) return
     form.post(route('application.store'), {
-        onError: (errors) => console.log('Errors:', errors)
+        onSuccess: () => {
+            showSuccessModal.value = true
+        },
+        onError: (errors) => {
+            // Map server errors into stepErrors and jump to the right step
+            const stepMap = {
+                1: ['dept_id'],
+                2: ['first_name', 'last_name', 'phone', 'gender'],
+                3: ['school', 'school_id', 'course', 'ojt_hours'],
+                4: ['address', 'email', 'password', 'password_confirmation'],
+            }
+            Object.keys(errors).forEach(field => {
+                if (stepErrors.value.hasOwnProperty(field)) {
+                    stepErrors.value[field] = errors[field]
+                }
+            })
+            // Navigate to the first step that has an error
+            for (const [step, fields] of Object.entries(stepMap)) {
+                if (fields.some(f => errors[f])) {
+                    currentStep.value = parseInt(step)
+                    break
+                }
+            }
+        },
     })
 }
 </script>
@@ -488,7 +511,7 @@ function submit() {
 
     <!-- Success Modal -->
     <Teleport to="body">
-        <div v-if="showSuccessModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div v-if="showSuccessModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
             <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-8 text-center">
                 <!-- Icon -->
                 <div class="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-5">
